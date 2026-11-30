@@ -1,0 +1,4 @@
+docker volume ls (somente os do projeto)
+rag-docs_flashrank_cache
+rag-docs_ollama_data
+rag-docs_qdrant_data

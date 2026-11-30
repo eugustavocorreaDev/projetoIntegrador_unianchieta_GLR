@@ -1,0 +1,4 @@
+docker compose exec ollama ollama list
+NAME                       ID              SIZE      MODIFIED           
+qwen2.5:3b                 357c53fb659c    1.9 GB    About a minute ago    
+nomic-embed-text:latest    0a109f422b47    274 MB    About a minute ago    

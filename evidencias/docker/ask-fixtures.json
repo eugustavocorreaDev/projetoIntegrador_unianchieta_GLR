@@ -1,0 +1,105 @@
+{
+  "answer": "- Para compartilhar fixtures entre vários arquivos de teste em um projeto, você pode utilizar um arquivo chamado `conftest.py`. [1] Este arquivo deve estar presente na mesma pasta ou subpasta onde você deseja que as fixtures sejam disponíveis. Ao usar um arquivo `conftest.py`, as fixtures definidas nele ficam disponíveis para todos os testes da pasta e das subpastas, sem a necessidade de importações individuais em cada teste. [1]",
+  "refused": false,
+  "refusal_reason": null,
+  "citations": [
+    {
+      "id": 1,
+      "source": "pytest-fixtures.md",
+      "section": "pytest: fixtures > Compartilhando fixtures com conftest.py",
+      "chunk_id": "12dc137d-377d-50dd-9116-0ebacfd2dd43",
+      "excerpt": "Fixtures definidas em um arquivo `conftest.py` ficam disponíveis para todos os testes da mesma pasta e das subpastas, sem nenhuma importação. Um projeto pode ter vários arquivos `conftest.py`, um em cada nível de pastas."
+    }
+  ],
+  "retrieved": [
+    {
+      "rank": 1,
+      "chunk_id": "12dc137d-377d-50dd-9116-0ebacfd2dd43",
+      "source": "pytest-fixtures.md",
+      "section": "pytest: fixtures > Compartilhando fixtures com conftest.py",
+      "text": "Fixtures definidas em um arquivo `conftest.py` ficam disponíveis para todos os testes da mesma pasta e das subpastas, sem nenhuma importação. Um projeto pode ter vários arquivos `conftest.py`, um em cada nível de pastas.",
+      "score": 0.03278688524590164,
+      "vector_score": 0.7392529,
+      "bm25_score": 11.225588573172775,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 2,
+      "chunk_id": "312dbe9d-54d5-54e9-b806-321049c650f4",
+      "source": "pytest-fixtures.md",
+      "section": "pytest: fixtures",
+      "text": "Fixtures são funções que preparam o que um teste precisa, como dados, conexões ou objetos configurados, e opcionalmente limpam tudo depois. Um teste recebe uma fixture simplesmente declarando um parâmetro com o nome dela.",
+      "score": 0.03225806451612903,
+      "vector_score": 0.73536277,
+      "bm25_score": 9.127046716081542,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 3,
+      "chunk_id": "7fb6f2a0-cc7b-5f1f-a54b-c89374f03332",
+      "source": "pytest-fixtures.md",
+      "section": "pytest: fixtures > Fixtures embutidas mais usadas",
+      "text": "- `tmp_path`: um diretório temporário exclusivo para o teste, como objeto `pathlib.Path`.\n- `monkeypatch`: troca atributos, variáveis de ambiente e itens de dicionários durante o teste, com `setattr`, `setenv` e `delenv`. Tudo é desfeito automaticamente quando o teste termina.\n- `capsys`: captura o que foi impresso; o método `readouterr()` devolve a saída padrão e a saída de erro.\n- `caplog`: captura os registros feitos com o módulo `logging`.",
+      "score": 0.03125763125763126,
+      "vector_score": 0.6901487,
+      "bm25_score": 8.462509297393597,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 4,
+      "chunk_id": "e561c7e1-b06e-5d3d-8b40-8b936bad94ef",
+      "source": "pytest-fixtures.md",
+      "section": "pytest: fixtures > Fixtures automáticas",
+      "text": "Com `@pytest.fixture(autouse=True)`, a fixture é aplicada a todos os testes do seu alcance sem precisar ser declarada como parâmetro, o que é útil para restaurar um estado global antes de cada teste.",
+      "score": 0.03125,
+      "vector_score": 0.6998118,
+      "bm25_score": 8.228017269226006,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 5,
+      "chunk_id": "1527a064-e4ab-595c-85ef-bc7a939e58c8",
+      "source": "pytest-fixtures.md",
+      "section": "pytest: fixtures > Escopo",
+      "text": "O argumento `scope` define por quanto tempo a fixture é reaproveitada:\n\n| Escopo | A fixture é criada |\n| --- | --- |\n| `function` (padrão) | uma vez por teste |\n| `class` | uma vez por classe de testes |\n| `module` | uma vez por arquivo de testes |\n| `package` | uma vez por pacote |\n| `session` | uma única vez em toda a execução |\n\nEscopos maiores economizam tempo em preparações caras, como subir um banco de dados de teste, mas exigem cuidado: um teste que altera o objeto compartilhado pode afetar os testes seguintes.",
+      "score": 0.031024531024531024,
+      "vector_score": 0.709095,
+      "bm25_score": 7.583792319690679,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    }
+  ],
+  "strategy": "recursive",
+  "mode": "hybrid",
+  "mode_effective": "hybrid",
+  "latency_ms": 27641.1,
+  "timings_ms": {
+    "retrieval": 61.5,
+    "generation": 27577.5
+  },
+  "image_text": null
+}

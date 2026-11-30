@@ -1,0 +1,98 @@
+{
+  "answer": "Não encontrei essa informação na documentação indexada.",
+  "refused": true,
+  "refusal_reason": "llm_refusal",
+  "citations": [],
+  "retrieved": [
+    {
+      "rank": 1,
+      "chunk_id": "f7108e23-4887-5a37-bf94-854f7e524194",
+      "source": "cabecalhos-cookies-formularios.md",
+      "section": "Cabeçalhos, cookies e formulários > Formulários com Form",
+      "text": "Formulários HTML enviam os campos codificados como `application/x-www-form-urlencoded`, e não como JSON. Para lê-los, use `Form`:\n\n```python\nfrom fastapi import Form\n\n@app.post(\"/login/\")\nasync def login(username: Annotated[str, Form()], password: Annotated[str, Form()]):\n    # Os campos chegam do formulário, não de um corpo JSON\n    return {\"username\": username}\n```\n\nPara trabalhar com formulários é necessário instalar o pacote `python-multipart`, que já vem incluído em `fastapi[standard]`.\n\nNão é possível declarar, na mesma operação de caminho, campos de formulário e um corpo JSON. A limitação vem do próprio protocolo HTTP: o corpo da requisição tem uma única codificação, ou formulário ou JSON.",
+      "score": 0.03278688524590164,
+      "vector_score": 0.7133287,
+      "bm25_score": 20.934616601507816,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 2,
+      "chunk_id": "0618af14-1e3f-5f24-b7c4-59a6f627804f",
+      "source": "implantacao.md",
+      "section": "Implantação > Docker",
+      "text": "Uma forma comum de implantar é criar uma imagem Docker a partir de uma imagem oficial do Python:\n\n```dockerfile\nFROM python:3.11\nWORKDIR /code\nCOPY ./requirements.txt /code/requirements.txt\nRUN pip install --no-cache-dir -r /code/requirements.txt\nCOPY ./app /code/app\nCMD [\"fastapi\", \"run\", \"app/main.py\", \"--port\", \"80\"]\n```\n\nCopiar o arquivo `requirements.txt` e instalar as dependências antes de copiar o código aproveita o cache de camadas do Docker. Assim, alterar só o código não reinstala todas as bibliotecas a cada construção da imagem.\n\nUse a forma de lista (exec) no `CMD`, como no exemplo, para que o processo receba corretamente os sinais de encerramento do container.",
+      "score": 0.03200204813108039,
+      "vector_score": 0.7104574,
+      "bm25_score": 18.55294959863253,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 3,
+      "chunk_id": "875d3aa7-62e2-5769-8a54-5a09bd1b2195",
+      "source": "primeiros-passos.md",
+      "section": "Primeiros passos > Instalação",
+      "text": "A forma recomendada de instalar é com os extras padrão, que incluem o servidor Uvicorn e a ferramenta de linha de comando `fastapi`:\n\n```bash\n# Crie e ative um ambiente virtual antes de instalar\npip install \"fastapi[standard]\"\n```\n\nInstalar dentro de um ambiente virtual evita conflitos de versões entre projetos diferentes na mesma máquina.",
+      "score": 0.0315136476426799,
+      "vector_score": 0.7110251,
+      "bm25_score": 15.587761108111899,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 4,
+      "chunk_id": "50642dcb-9c28-582e-bed4-a3f1fee66985",
+      "source": "docker-imagens.md",
+      "section": "Docker: construindo imagens > Imagens menores e mais seguras",
+      "text": "- Prefira imagens `slim`, que têm só o essencial do sistema. Imagens `alpine` são ainda menores, mas usam outra biblioteca C, o que pode obrigar a compilar pacotes Python que normalmente chegariam prontos.\n- Use `pip install --no-cache-dir` para não guardar o cache do pip dentro da imagem.\n- Crie um usuário sem privilégios e ative-o com `USER`, para que a aplicação não rode como root dentro do container.",
+      "score": 0.03125763125763126,
+      "vector_score": 0.70753855,
+      "bm25_score": 16.113337321739884,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 5,
+      "chunk_id": "16a8c4c5-182c-5e90-ba0a-89e90922a97a",
+      "source": "aplicacoes-maiores.md",
+      "section": "Aplicações maiores com APIRouter > Estrutura de pastas sugerida",
+      "text": "Uma organização comum separa rotas, modelos e dependências em pacotes Python:\n\n```text\napp/\n├── __init__.py\n├── main.py            # cria o FastAPI e inclui os roteadores\n├── dependencies.py    # dependências compartilhadas\n└── routers/\n    ├── __init__.py\n    ├── items.py\n    └── users.py\n```\n\nCada pasta com um arquivo `__init__.py` vira um pacote, o que permite importações como `from app.routers import items`. A aplicação é executada a partir da pasta acima de `app`, por exemplo com `fastapi run app/main.py`.",
+      "score": 0.029513888888888888,
+      "vector_score": 0.7098068,
+      "bm25_score": 8.004211068619396,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    }
+  ],
+  "strategy": "recursive",
+  "mode": "hybrid",
+  "mode_effective": "hybrid",
+  "latency_ms": 81946.6,
+  "timings_ms": {
+    "image": 56844.1,
+    "retrieval": 1377.3,
+    "generation": 23725.0
+  },
+  "image_text": "PS C:\\api> uvicorn main:app --reload\nRuntimeError: Form data requires \"python-multipart\" to be installed.\nYou can install \"python-multipart\" with: pip install python-multipart"
+}

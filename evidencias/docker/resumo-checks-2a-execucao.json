@@ -1,0 +1,38 @@
+{
+  "ui_status": 200,
+  "validation_questions": 64,
+  "asks": [
+    {
+      "pergunta": "Como compartilho fixtures entre vários arquivos de teste?",
+      "http": 200,
+      "tempo_total_cliente_s": 19.4,
+      "refused": false,
+      "refusal_reason": null,
+      "fontes_citadas": [
+        "pytest-fixtures.md"
+      ],
+      "latency_ms": 19390.8,
+      "timings_ms": {
+        "retrieval": 44.4,
+        "generation": 19344.4
+      },
+      "strategy": "recursive",
+      "mode_effective": "hybrid"
+    },
+    {
+      "pergunta": "O que é HTML?",
+      "http": 200,
+      "tempo_total_cliente_s": 14.1,
+      "refused": true,
+      "refusal_reason": "llm_refusal",
+      "fontes_citadas": [],
+      "latency_ms": 14120.5,
+      "timings_ms": {
+        "retrieval": 44.7,
+        "generation": 14075.6
+      },
+      "strategy": "recursive",
+      "mode_effective": "hybrid"
+    }
+  ]
+}

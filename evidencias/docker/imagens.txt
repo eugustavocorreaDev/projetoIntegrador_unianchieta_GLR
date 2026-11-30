@@ -1,0 +1,8 @@
+docker images --format 'table {{.Repository}}:{{.Tag}}\t{{.Size}}'  (somente as imagens usadas pelo projeto)
+REPOSITORY:TAG                        SIZE
+rag-docs-frontend:latest              827MB
+rag-docs-api:local                    556MB
+ollama/ollama:0.12.6                  5.41GB
+qdrant/qdrant:v1.12.4                 279MB
+
+Tamanho dos modelos no volume do Ollama (ollama list): qwen2.5:3b 1,9 GB; nomic-embed-text 274 MB

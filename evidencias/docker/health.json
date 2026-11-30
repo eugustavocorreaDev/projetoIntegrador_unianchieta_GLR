@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "qdrant": true,
+  "ollama": true,
+  "collections": {
+    "fixed": 94,
+    "recursive": 136
+  },
+  "llm_mode": "ollama",
+  "embed_mode": "ollama",
+  "qdrant_mode": "server"
+}

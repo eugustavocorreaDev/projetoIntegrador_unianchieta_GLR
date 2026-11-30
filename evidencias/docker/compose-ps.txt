@@ -1,0 +1,8 @@
+docker compose ps -a --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+SERVICE       IMAGE                   STATUS                     PORTS
+api           rag-docs-api:local      Up 3 minutes (healthy)     0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+frontend      rag-docs-frontend       Up 3 minutes               0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
+ingest        rag-docs-api:local      Exited (0) 2 minutes ago   
+ollama        ollama/ollama:0.12.6    Up 6 minutes (healthy)     0.0.0.0:11435->11434/tcp, [::]:11435->11434/tcp
+ollama-pull   ollama/ollama:0.12.6    Exited (0) 2 minutes ago   
+qdrant        qdrant/qdrant:v1.12.4   Up 6 minutes               0.0.0.0:6333->6333/tcp, [::]:6333->6333/tcp
