@@ -243,7 +243,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 
 <h2 class="s" id="s2-7">2.7 Alucinação, fundamentação e intervalo de confiança</h2>
 <p>Neste trabalho, chama-se alucinação a afirmação que a resposta apresenta como baseada na documentação sem que o trecho citado a sustente, e chama-se fundamentada a resposta cujo trecho citado contém o trecho-fonte esperado. São definições operacionais, adotadas para permitir a medição automática: não substituem uma avaliação humana da correção semântica de cada resposta.</p>
-<p>Como as taxas são calculadas sobre poucas perguntas, todas vêm com o intervalo de confiança de 95% de Wilson, que estima o intervalo de uma proporção binomial e é adequado a amostras pequenas (WILSON, 1927). Com 50 perguntas, por exemplo, um Recall@5 de 92% (46 acertos) tem intervalo de 81% a 97%.</p>
+<p>Como as taxas são calculadas sobre poucas perguntas, o trabalho informa o intervalo de confiança de 95% de Wilson do Recall@5 e das respostas fundamentadas; ele estima o intervalo de uma proporção binomial e é adequado a amostras pequenas (WILSON, 1927). Com 50 perguntas, por exemplo, um Recall@5 de 92% (46 acertos) tem intervalo de 81% a 97%.</p>
 </section>
 
 <section class="cap" id="s3">
@@ -497,7 +497,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 <h2 class="s" id="s5-1">5.1 Validade interna e estatística</h2>
 <ol class="al">
 <li><b>Amostra pequena.</b> Com 50 perguntas com resposta, os intervalos de confiança são largos e se sobrepõem entre o padrão e o baseline; com 14 sem resposta, os 100% de recusas têm intervalo de cerca de 78% a 100%.</li>
-<li><b>Resultado não independente.</b> A regra dos termos críticos nasceu de um caso do conjunto de teste (u07); as decisões de limiar usaram só o conjunto de desenvolvimento (42 perguntas, poucas para concluir algo), mas, para esse caso, o teste deixou de ser uma estimativa limpa.</li>
+<li><b>Resultado não independente.</b> A regra dos termos críticos nasceu de um caso do conjunto de teste (u07); as decisões de limiar usaram só o conjunto de desenvolvimento (42 perguntas, poucas para conclusões firmes), mas, para esse caso, o teste deixou de ser uma estimativa limpa.</li>
 <li><b>Variação da geração.</b> Cada configuração foi gerada uma vez, sem medida da variância entre execuções, e a temperatura 0 com semente fixa não garantiu reprodutibilidade (31 de 64 respostas mudaram). A causa é uma hipótese.</li>
 <li><b>Verificação lexical.</b> Não detecta uma paráfrase errada que reaproveite os termos do trecho: no conjunto de desenvolvimento, 2 de 15 respostas forjadas ainda foram aceitas, e uma resposta errada real (d16, <code>env_file</code> do Compose em vez de <code>lru_cache</code>) passou.</li>
 <li><b>Modelo de 3 bilhões de parâmetros.</b> Gera 26% de falsas recusas, e a correção do caso 6 não foi aplicada nem medida.</li>
@@ -517,7 +517,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 </ol>
 
 <h2 class="s" id="s5-4">5.4 Riscos éticos e de segurança</h2>
-<p>A base e os conjuntos de perguntas não têm dados pessoais. As perguntas dos usuários podem ter, e por isso a interface avisa para não digitá-los; os logs gravam a pergunta truncada em 200 caracteres, não gravam o endereço IP e ficam só na máquina de quem executa. A API não tem autenticação nem limite de requisições, foi feita para uso local e não deve ser exposta à internet. A injeção de instruções a partir dos documentos é mitigada (só se indexam documentos do repositório), não eliminada. O <code>qwen2.5:3b</code> está sob a Qwen Research License, de uso acadêmico e não comercial. Uma resposta com citação parece autoritativa: quem usa deve conferir a fonte citada.</p>
+<p>A base e os conjuntos de perguntas não têm dados pessoais. As perguntas dos usuários podem conter dados pessoais, e por isso a interface avisa para não digitá-los; os logs gravam a pergunta truncada em 200 caracteres, não gravam o endereço IP e ficam só na máquina de quem executa. A API não tem autenticação nem limite de requisições, foi feita para uso local e não deve ser exposta à internet. A injeção de instruções a partir dos documentos é mitigada (só se indexam documentos do repositório), não eliminada. O <code>qwen2.5:3b</code> está sob a Qwen Research License, de uso acadêmico e não comercial. Uma resposta com citação parece autoritativa: quem usa deve conferir a fonte citada.</p>
 
 <h2 class="s" id="s5-5">5.5 Trabalhos futuros</h2>
 <ol class="al">
@@ -555,7 +555,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 <section class="cap" id="apA">
 <h1 class="p nn">Apêndice A – Declaração de uso de IA e contribuição dos autores</h1>
 <h2 class="s">A.1 IA no desenvolvimento</h2>
-<p>O código, os testes, os documentos e os dois subagentes de revisão (<code>.claude/agents/</code>) foram desenvolvidos com o Claude Code, da Anthropic, com os modelos Claude Opus 5.5 (interações 1 a 8) e Claude Sonnet 5.5 (interação 9), registrados interação por interação em <code>PROMPTS.md</code> (9 interações, cada uma com o prompt, o que foi aceito, corrigido ou descartado e o motivo). O grupo responde por todo o código, independentemente de quem ou do que o escreveu. <span class="pendente">[PREENCHER: plano do Claude Code usado e como ele atende à regra de custo zero]</span>, informação que o próprio README do projeto deixa em aberto.</p>
+<p>Conforme o README do projeto, o Claude Code, da Anthropic, foi usado na estrutura inicial, no MVP, nos testes, na documentação e nos dois subagentes de revisão (<code>.claude/agents/</code>), com os modelos Claude Opus 5.5 (interações 1 a 8) e Claude Sonnet 5.5 (interação 9), registrados interação por interação em <code>PROMPTS.md</code> (9 interações, cada uma com o prompt, o que foi aceito, corrigido ou descartado e o motivo). O grupo responde por todo o código, independentemente de quem ou do que o escreveu. <span class="pendente">[PREENCHER: plano do Claude Code usado e como ele atende à regra de custo zero]</span>, informação que o próprio README do projeto deixa em aberto.</p>
 <h2 class="s">A.2 IA em execução</h2>
 <p>O produto entregue usa só modelos abertos executados localmente pelo Ollama (<code>qwen2.5:3b</code> na geração, <code>nomic-embed-text</code> nos embeddings e, opcionalmente, <code>qwen2.5vl:3b</code> para ler prints), além do reranker FlashRank. Não usa chave de API, serviço pago nem envio de dados a terceiros.</p>
 <h2 class="s">A.3 O que a IA errou</h2>
