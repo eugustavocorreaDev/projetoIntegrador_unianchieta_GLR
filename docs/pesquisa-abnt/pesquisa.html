@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG de nível de produção para documentação técnica (rascunho do trabalho de pesquisa)</title>
+<style>
+/* NBR 14724: A4; margens esquerda e superior de 3 cm, direita e inferior de 2 cm; fonte 12; entrelinhas 1,5.
+   O 1,5 do Word equivale a 1,5 x a altura natural da linha do Arial (cerca de 1,15), ou seja, line-height 1,725 em CSS. */
+@page { size: A4; margin: 3cm 2cm 2cm 3cm; }
+@page pretext { @top-right { content: none; } }
+@page textual {
+  @top-right {
+    content: counter(page);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12pt;
+    vertical-align: top;
+    padding-top: 2cm;
+  }
+}
+.pretext { page: pretext; }
+.textual { page: textual; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.725; color: #000; background: #fff; }
+p, li, td, th, blockquote { overflow-wrap: break-word; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 10.5pt; }
+a { color: inherit; text-decoration: none; }
+
+/* elementos pré-textuais */
+section.pt { break-after: page; box-sizing: border-box; }
+section.pt:last-child { break-after: auto; }
+.capa-in, .rosto-in { height: 24.4cm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; line-height: 1.4; }
+.capa-in p, .rosto-in p { margin: 0; text-indent: 0; text-align: center; }
+.capa-in .inst { font-weight: bold; }
+.capa-in .titulo { font-weight: bold; text-transform: uppercase; }
+.capa-in .sub { font-weight: normal; text-transform: none; }
+.rascunho { border: 1.2pt solid #8a1c1c; color: #8a1c1c; font-size: 10pt; line-height: 1.3; padding: 5pt 8pt; text-align: center; }
+.rosto-in .natureza { margin-left: 8cm; text-align: left; font-size: 12pt; line-height: 1.2; }
+.titulo-pt { font-size: 12pt; line-height: 1.725; text-align: center; font-weight: bold; text-transform: uppercase; margin: 0 0 18pt; text-indent: 0; }
+p.resumo { text-align: justify; text-indent: 0; line-height: 1.3; margin: 0 0 14pt; }
+p.kw { text-align: justify; text-indent: 0; line-height: 1.3; margin: 0; }
+
+/* sumário e listas */
+.toc a { display: flex; align-items: baseline; line-height: 1.2; margin: 0 0 7pt; }
+.toc .t { flex: 0 1 auto; }
+.toc .d { flex: 1 1 auto; border-bottom: 1px dotted #000; margin: 0 4px; min-width: 16px; transform: translateY(-3px); }
+.toc .p { flex: none; width: 1cm; text-align: right; }
+.toc .l1 .t { font-weight: bold; }
+.toc .l2 .t { padding-left: 0.9cm; }
+.toc .ref .t { font-weight: bold; }
+
+/* elementos textuais */
+section.cap { break-before: page; }
+h1.p { font-size: 12pt; font-weight: bold; text-transform: uppercase; margin: 0 0 18pt; break-after: avoid; line-height: 1.725; }
+h1.nn { text-align: center; }
+h2.s { font-size: 12pt; font-weight: bold; margin: 18pt 0 18pt; break-after: avoid; line-height: 1.725; }
+p { margin: 0; text-align: justify; text-indent: 1.25cm; orphans: 2; widows: 2; }
+p.ni { text-indent: 0; }
+ol.al { margin: 0 0 0 1.25cm; padding: 0 0 0 0.7cm; text-align: justify; }
+ol.al li { padding-left: 0.1cm; }
+@counter-style alinea { system: alphabetic; symbols: a b c d e f g h i j k l m n o p q r s t u v w x y z; suffix: ") "; }
+ol.al { list-style: alinea; }
+
+.cap-t { font-size: 10pt; line-height: 1.3; margin: 14pt 0 5pt; text-indent: 0; text-align: left; break-after: avoid; }
+.fonte { font-size: 10pt; line-height: 1.3; margin: 5pt 0 16pt; text-indent: 0; text-align: left; }
+table.tab { width: 100%; border-collapse: collapse; font-size: 10pt; line-height: 1.25; break-inside: avoid; }
+table.tab th, table.tab td { padding: 2.5pt 4pt; text-align: center; vertical-align: middle; }
+table.tab th.l, table.tab td.l { text-align: left; }
+table.tab thead tr { border-top: 1.2pt solid #000; border-bottom: 0.8pt solid #000; }
+table.tab tbody tr:last-child { border-bottom: 1.2pt solid #000; }
+table.tab tr.dest td { font-weight: bold; }
+table.quadro { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.25; }
+table.quadro th, table.quadro td { border: 0.6pt solid #000; padding: 3pt 4pt; text-align: left; vertical-align: top; }
+table.quadro th { background: #eeeeee; }
+table.quadro tr { break-inside: avoid; }
+figure { margin: 0; break-inside: avoid; }
+figure.fig2 svg { display: block; width: 88%; margin: 0 auto; }
+blockquote.longa { margin: 8pt 0 6pt 4cm; font-size: 10pt; line-height: 1.15; text-align: justify; text-indent: 0; }
+.citacao-fonte { font-size: 10pt; line-height: 1.3; margin: 0 0 14pt 4cm; text-indent: 0; text-align: left; }
+p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
+.pendente { background: #fff3b0; padding: 0 2pt; }
+.eq { text-align: center; text-indent: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===================== ELEMENTOS PRÉ-TEXTUAIS ===================== -->
+<div class="pretext">
+
+<section class="pt capa" id="capa"><div class="capa-in">
+  <div>
+    <p class="inst">UNIANCHIETA</p>
+    <p>&nbsp;</p>
+    <p>GUSTAVO CORREA LIMA<br>LARISSA PAULA DE ALMEIDA CAMPOS<br>RAFAEL DOURADO COIMBRA</p>
+  </div>
+  <p class="titulo">RAG de nível de produção para documentação técnica: <span class="sub">avaliação de chunking, busca híbrida e recusa anti-alucinação</span></p>
+  <div>
+    <p class="rascunho">RASCUNHO PENDENTE DE CONFERÊNCIA HUMANA. Antes de entregar: remova esta nota, preencha os campos em <span class="pendente">[PREENCHER]</span> e confira todas as referências na fonte original.</p>
+    <p>&nbsp;</p>
+    <p><span class="pendente">[PREENCHER: cidade]</span><br>2026</p>
+  </div>
+</div></section>
+
+<section class="pt rosto" id="rosto"><div class="rosto-in">
+  <p>GUSTAVO CORREA LIMA<br>LARISSA PAULA DE ALMEIDA CAMPOS<br>RAFAEL DOURADO COIMBRA</p>
+  <p class="titulo" style="font-weight:bold;text-transform:uppercase">RAG de nível de produção para documentação técnica: <span style="font-weight:normal;text-transform:none">avaliação de chunking, busca híbrida e recusa anti-alucinação</span></p>
+  <div>
+    <p class="natureza">Trabalho de pesquisa apresentado como requisito de avaliação da disciplina Projeto Integrador (código EAD_PROINT_100.DD-ADS-PI-10-74.2026.74), Tema 4, do curso <span class="pendente">[PREENCHER: nome do curso]</span> da UniAnchieta.</p>
+    <p class="natureza" style="margin-top:12pt">Orientação: <span class="pendente">[PREENCHER: nome do professor/orientador]</span></p>
+  </div>
+  <p><span class="pendente">[PREENCHER: cidade]</span><br>2026</p>
+</div></section>
+
+<section class="pt" id="resumo">
+  <h1 class="titulo-pt">Resumo</h1>
+  <p class="resumo">Documentações técnicas extensas são difíceis de consultar, e assistentes baseados em modelos de linguagem costumam inventar parâmetros e comportamentos que não existem. Este trabalho apresenta e avalia um assistente de recuperação aumentada por geração (RAG) que responde a dúvidas sobre uma documentação técnica sempre citando a fonte e que recusa quando a resposta não consta nela. O sistema roda localmente e a custo zero (FastAPI, Streamlit, Qdrant, Ollama e FlashRank) e compara duas estratégias de divisão do texto (tamanho fixo e recursiva) e quatro modos de recuperação (vetorial, BM25, híbrida por fusão de ranks recíprocos e híbrida com reranking). A avaliação usa uma base própria de 20 documentos e um conjunto de teste congelado, com 50 perguntas com resposta e 14 sem resposta. Na avaliação oficial de 30 de novembro de 2026, a configuração padrão (recursiva com busca híbrida) obteve Recall@5 de 92% (intervalo de confiança de 95% de 81% a 97%), contra 80% (67% a 89%) do baseline de tamanho fixo com busca vetorial. A configuração padrão respondeu a 74% das perguntas com resposta, com 94,6% de respostas fundamentadas entre as respondidas e 100% de recusas corretas (14 de 14), ao custo de 26% de falsas recusas. O reranker testado reduziu o Recall@5 para 56% a 58%. Com 50 perguntas, os intervalos de confiança do padrão e do baseline se sobrepõem, de modo que a diferença entre eles não é conclusiva; os 100% de recusas incluem uma pergunta que motivou uma das regras de verificação; e a geração variou entre execuções. Seis casos de falha são analisados. Conclui-se que a busca híbrida e a verificação de citações feita em código reduzem o risco de respostas sem fundamento numa base pequena e controlada, mas os resultados não se generalizam sem novas avaliações.</p>
+  <p class="kw"><b>Palavras-chave:</b> Recuperação aumentada por geração. Documentação técnica. Busca híbrida. Alucinação. Avaliação experimental.</p>
+</section>
+
+<section class="pt" id="abstract">
+  <h1 class="titulo-pt">Abstract</h1>
+  <p class="resumo">Large technical documentation is hard to consult, and assistants based on language models tend to invent parameters and behaviors that do not exist. This work presents and evaluates a retrieval-augmented generation (RAG) assistant that answers questions about technical documentation while always citing its source and refuses to answer when the documentation does not contain the answer. The system runs locally at zero cost (FastAPI, Streamlit, Qdrant, Ollama and FlashRank) and compares two chunking strategies (fixed-size and recursive) and four retrieval modes (vector, BM25, hybrid with reciprocal rank fusion, and hybrid with reranking). The evaluation uses an in-house knowledge base of 20 documents and a frozen test set with 50 answerable and 14 unanswerable questions. In the official evaluation of November 30, 2026, the default configuration (recursive chunking with hybrid search) reached a Recall@5 of 92% (95% confidence interval from 81% to 97%), against 80% (67% to 89%) for the fixed-size, vector-search baseline. The default configuration answered 74% of the answerable questions, with 94.6% of the answered ones grounded in the cited source and 100% correct refusals (14 of 14), at the cost of 26% false refusals. The tested reranker lowered Recall@5 to 56%-58%. With 50 questions, the confidence intervals of the default and the baseline overlap, so the difference between them is inconclusive; the 100% refusals include one question that motivated one of the verification rules; and generation varied between runs. Six failure cases are analyzed. The work concludes that hybrid search and code-level citation verification reduce the risk of ungrounded answers on a small, controlled knowledge base, but the results do not generalize without further evaluation.</p>
+  <p class="kw"><b>Keywords:</b> Retrieval-augmented generation. Technical documentation. Hybrid search. Hallucination. Experimental evaluation.</p>
+</section>
+
+<section class="pt" id="lista-ilustracoes">
+  <h1 class="titulo-pt">Lista de ilustrações</h1>
+  <div class="toc">
+    <a href="#fig1"><span class="t">Figura 1 – Arquitetura do sistema</span><i class="d"></i><span class="p" data-for="fig1">15</span></a>
+    <a href="#fig2"><span class="t">Figura 2 – Recall@5 por modo de recuperação e estratégia de chunking</span><i class="d"></i><span class="p" data-for="fig2">19</span></a>
+    <a href="#qua1"><span class="t">Quadro 1 – Parâmetros comuns a todos os experimentos</span><i class="d"></i><span class="p" data-for="qua1">15</span></a>
+    <a href="#qua2"><span class="t">Quadro 2 – Casos de falha analisados</span><i class="d"></i><span class="p" data-for="qua2">23</span></a>
+  </div>
+</section>
+
+<section class="pt" id="lista-tabelas">
+  <h1 class="titulo-pt">Lista de tabelas</h1>
+  <div class="toc">
+    <a href="#tab1"><span class="t">Tabela 1 – Desempenho da recuperação (50 perguntas com resposta)</span><i class="d"></i><span class="p" data-for="tab1">19</span></a>
+    <a href="#tab2"><span class="t">Tabela 2 – Desempenho da geração (64 perguntas)</span><i class="d"></i><span class="p" data-for="tab2">21</span></a>
+    <a href="#tab3"><span class="t">Tabela 3 – Perguntas respondidas por verificação e por rodada de respostas do modelo</span><i class="d"></i><span class="p" data-for="tab3">22</span></a>
+  </div>
+</section>
+
+<section class="pt" id="sumario">
+  <h1 class="titulo-pt">Sumário</h1>
+  <div class="toc">
+    <a class="l1" href="#s1"><span class="t">1 INTRODUÇÃO</span><i class="d"></i><span class="p" data-for="s1">9</span></a>
+    <a class="l2" href="#s1-1"><span class="t">1.1 Contexto e problema</span><i class="d"></i><span class="p" data-for="s1-1">9</span></a>
+    <a class="l2" href="#s1-2"><span class="t">1.2 Objetivos</span><i class="d"></i><span class="p" data-for="s1-2">9</span></a>
+    <a class="l2" href="#s1-3"><span class="t">1.3 Justificativa</span><i class="d"></i><span class="p" data-for="s1-3">10</span></a>
+    <a class="l2" href="#s1-4"><span class="t">1.4 Organização do trabalho</span><i class="d"></i><span class="p" data-for="s1-4">10</span></a>
+    <a class="l1" href="#s2"><span class="t">2 REFERENCIAL TEÓRICO</span><i class="d"></i><span class="p" data-for="s2">11</span></a>
+    <a class="l2" href="#s2-1"><span class="t">2.1 Recuperação aumentada por geração</span><i class="d"></i><span class="p" data-for="s2-1">11</span></a>
+    <a class="l2" href="#s2-2"><span class="t">2.2 Recuperação lexical e BM25</span><i class="d"></i><span class="p" data-for="s2-2">11</span></a>
+    <a class="l2" href="#s2-3"><span class="t">2.3 Recuperação vetorial e modelos de embeddings</span><i class="d"></i><span class="p" data-for="s2-3">11</span></a>
+    <a class="l2" href="#s2-4"><span class="t">2.4 Fusão de rankings e busca híbrida</span><i class="d"></i><span class="p" data-for="s2-4">12</span></a>
+    <a class="l2" href="#s2-5"><span class="t">2.5 Reranking com cross-encoders</span><i class="d"></i><span class="p" data-for="s2-5">12</span></a>
+    <a class="l2" href="#s2-6"><span class="t">2.6 Modelos de geração</span><i class="d"></i><span class="p" data-for="s2-6">12</span></a>
+    <a class="l2" href="#s2-7"><span class="t">2.7 Alucinação, fundamentação e intervalo de confiança</span><i class="d"></i><span class="p" data-for="s2-7">13</span></a>
+    <a class="l1" href="#s3"><span class="t">3 METODOLOGIA</span><i class="d"></i><span class="p" data-for="s3">14</span></a>
+    <a class="l2" href="#s3-1"><span class="t">3.1 Natureza da pesquisa</span><i class="d"></i><span class="p" data-for="s3-1">14</span></a>
+    <a class="l2" href="#s3-2"><span class="t">3.2 Arquitetura do sistema</span><i class="d"></i><span class="p" data-for="s3-2">14</span></a>
+    <a class="l2" href="#s3-3"><span class="t">3.3 Base de conhecimento</span><i class="d"></i><span class="p" data-for="s3-3">15</span></a>
+    <a class="l2" href="#s3-4"><span class="t">3.4 Estratégias de chunking</span><i class="d"></i><span class="p" data-for="s3-4">16</span></a>
+    <a class="l2" href="#s3-5"><span class="t">3.5 Modos de recuperação</span><i class="d"></i><span class="p" data-for="s3-5">16</span></a>
+    <a class="l2" href="#s3-6"><span class="t">3.6 Geração e verificação de citações</span><i class="d"></i><span class="p" data-for="s3-6">16</span></a>
+    <a class="l2" href="#s3-7"><span class="t">3.7 Conjuntos de teste e de desenvolvimento</span><i class="d"></i><span class="p" data-for="s3-7">17</span></a>
+    <a class="l2" href="#s3-8"><span class="t">3.8 Métricas e baseline</span><i class="d"></i><span class="p" data-for="s3-8">18</span></a>
+    <a class="l2" href="#s3-9"><span class="t">3.9 Ambiente e procedimento</span><i class="d"></i><span class="p" data-for="s3-9">18</span></a>
+    <a class="l1" href="#s4"><span class="t">4 RESULTADOS E DISCUSSÃO</span><i class="d"></i><span class="p" data-for="s4">19</span></a>
+    <a class="l2" href="#s4-1"><span class="t">4.1 Recuperação</span><i class="d"></i><span class="p" data-for="s4-1">19</span></a>
+    <a class="l2" href="#s4-2"><span class="t">4.2 Geração</span><i class="d"></i><span class="p" data-for="s4-2">20</span></a>
+    <a class="l2" href="#s4-3"><span class="t">4.3 Configuração padrão e baseline</span><i class="d"></i><span class="p" data-for="s4-3">21</span></a>
+    <a class="l2" href="#s4-4"><span class="t">4.4 Reprodutibilidade e isolamento do efeito do modelo</span><i class="d"></i><span class="p" data-for="s4-4">22</span></a>
+    <a class="l2" href="#s4-5"><span class="t">4.5 Casos de falha</span><i class="d"></i><span class="p" data-for="s4-5">22</span></a>
+    <a class="l2" href="#s4-6"><span class="t">4.6 Reprodução no Docker</span><i class="d"></i><span class="p" data-for="s4-6">24</span></a>
+    <a class="l1" href="#s5"><span class="t">5 LIMITAÇÕES E AMEAÇAS À VALIDADE</span><i class="d"></i><span class="p" data-for="s5">25</span></a>
+    <a class="l2" href="#s5-1"><span class="t">5.1 Validade interna e estatística</span><i class="d"></i><span class="p" data-for="s5-1">25</span></a>
+    <a class="l2" href="#s5-2"><span class="t">5.2 Validade de construto</span><i class="d"></i><span class="p" data-for="s5-2">25</span></a>
+    <a class="l2" href="#s5-3"><span class="t">5.3 Validade externa</span><i class="d"></i><span class="p" data-for="s5-3">26</span></a>
+    <a class="l2" href="#s5-4"><span class="t">5.4 Riscos éticos e de segurança</span><i class="d"></i><span class="p" data-for="s5-4">26</span></a>
+    <a class="l2" href="#s5-5"><span class="t">5.5 Trabalhos futuros</span><i class="d"></i><span class="p" data-for="s5-5">26</span></a>
+    <a class="l1" href="#s6"><span class="t">6 CONCLUSÃO</span><i class="d"></i><span class="p" data-for="s6">27</span></a>
+    <a class="ref" href="#referencias"><span class="t">REFERÊNCIAS</span><i class="d"></i><span class="p" data-for="referencias">28</span></a>
+    <a class="ref" href="#apA"><span class="t">APÊNDICE A – Declaração de uso de IA e contribuição dos autores</span><i class="d"></i><span class="p" data-for="apA">29</span></a>
+    <a class="ref" href="#apB"><span class="t">APÊNDICE B – Comandos para reproduzir os resultados</span><i class="d"></i><span class="p" data-for="apB">31</span></a>
+  </div>
+</section>
+
+</div>
+
+<!-- ===================== ELEMENTOS TEXTUAIS ===================== -->
+<div class="textual">
+
+<section class="cap" id="s1">
+<h1 class="p">1 INTRODUÇÃO</h1>
+
+<h2 class="s" id="s1-1">1.1 Contexto e problema</h2>
+<p>Documentações técnicas são, ao mesmo tempo, a principal fonte de resposta de quem desenvolve software e um material extenso, difícil de percorrer. Assistentes baseados em modelos de linguagem aliviam essa dificuldade, mas costumam inventar parâmetros, funções e comportamentos que não existem. Para uma documentação técnica, uma resposta errada e confiante é pior do que nenhuma resposta, porque leva quem pergunta a aplicar algo que não funciona.</p>
+<p>A recuperação aumentada por geração (em inglês, <i>retrieval-augmented generation</i>, RAG) combina um modelo de linguagem com uma memória externa consultável: em vez de depender só do que o modelo memorizou, o sistema busca trechos de documentos e os entrega ao modelo para compor a resposta (LEWIS et&nbsp;al., 2020). Isso permite citar a fonte, mas não elimina o problema, pois o modelo pode ignorar os trechos, citar o trecho errado ou afirmar mais do que o trecho diz. Um sistema RAG para documentação técnica precisa, portanto, não só recuperar bem, mas também verificar o que o modelo escreveu e recusar quando a documentação não cobre a pergunta.</p>
+<p>Este trabalho apresenta e avalia um assistente desse tipo para uma base de documentação técnica em português sobre o ecossistema FastAPI, Pydantic, pytest e Docker, desenvolvido no Tema 4 do Projeto Integrador da UniAnchieta. O assistente é executado inteiramente de forma local e a custo zero, e as decisões de projeto são medidas, não presumidas.</p>
+
+<h2 class="s" id="s1-2">1.2 Objetivos</h2>
+<p>O objetivo geral é construir e avaliar, com métricas reproduzíveis, um assistente RAG local que responda a perguntas sobre uma documentação técnica citando a fonte e que recuse quando a documentação não contiver a resposta. Os objetivos específicos são:</p>
+<ol class="al">
+<li>comparar duas estratégias de divisão do texto em trechos (<i>chunking</i> de tamanho fixo e <i>chunking</i> recursivo por seções);</li>
+<li>comparar quatro modos de recuperação (vetorial, lexical por BM25, híbrida e híbrida com reranking);</li>
+<li>reduzir e medir a alucinação por meio de uma verificação de citações feita em código e de uma regra de recusa;</li>
+<li>relatar os resultados com seus limites estatísticos, os casos de falha e as ameaças à validade.</li>
+</ol>
+
+<h2 class="s" id="s1-3">1.3 Justificativa</h2>
+<p>A pergunta que orienta o trabalho é prática: numa equipe pequena, com um modelo de 3 bilhões de parâmetros rodando em processador comum, quais decisões de projeto realmente reduzem as respostas sem fundamento? Rodar tudo localmente, só com software livre e sem chave de API, torna o experimento reproduzível por qualquer pessoa e mantém o custo em zero. A restrição também serve ao método: um modelo pequeno erra com frequência suficiente para que as falhas do sistema apareçam e possam ser analisadas.</p>
+<p>A contribuição do trabalho não é um novo método de RAG, e sim uma avaliação reproduzível, com conjunto de teste congelado, baseline, intervalos de confiança e análise de falhas, descrita junto com os seus limites.</p>
+
+<h2 class="s" id="s1-4">1.4 Organização do trabalho</h2>
+<p>O capítulo 2 resume os conceitos usados. O capítulo 3 descreve a arquitetura, os dados, as métricas e o protocolo de avaliação. O capítulo 4 apresenta os resultados da avaliação oficial de 30 de novembro de 2026 e analisa os casos de falha. O capítulo 5 discute as limitações e as ameaças à validade, e o capítulo 6 conclui. O Apêndice A declara o uso de inteligência artificial e a contribuição dos autores, e o Apêndice B lista os comandos para reproduzir os resultados.</p>
+</section>
+
+<section class="cap" id="s2">
+<h1 class="p">2 REFERENCIAL TEÓRICO</h1>
+
+<h2 class="s" id="s2-1">2.1 Recuperação aumentada por geração</h2>
+<p>Lewis et&nbsp;al. (2020) propõem combinar um modelo de linguagem pré-treinado, a memória paramétrica, com uma memória não paramétrica, um índice vetorial de documentos consultado por um recuperador neural, em tarefas de linguagem que exigem conhecimento. A ideia central é separar o que o modelo sabe do que o sistema pode consultar: a base muda sem retreinar o modelo, e cada resposta pode apontar os trechos em que se apoia. Neste trabalho, a memória não paramétrica é uma documentação técnica indexada em um banco vetorial, e o modelo recebe os trechos recuperados num prompt que o instrui a responder somente com base neles.</p>
+
+<h2 class="s" id="s2-2">2.2 Recuperação lexical e BM25</h2>
+<p>A recuperação lexical ordena documentos pela correspondência de termos entre a consulta e o texto. O BM25 é uma função de pontuação dessa família, derivada do arcabouço probabilístico de relevância (ROBERTSON; ZARAGOZA, 2009): a pontuação de um documento é a soma, sobre os termos da consulta, de um peso de raridade do termo (IDF) multiplicado por uma frequência de termo que satura e é normalizada pelo comprimento do documento, controlada pelos parâmetros <i>k</i><sub>1</sub> e <i>b</i>. Encontra bem identificadores exatos, frequentes em documentação técnica. O projeto usa uma implementação própria, com <i>k</i><sub>1</sub> = 1,5, <i>b</i> = 0,75, tokenização sem acentos e divisão de identificadores com sublinhado.</p>
+
+<h2 class="s" id="s2-3">2.3 Recuperação vetorial e modelos de embeddings</h2>
+<p>Na recuperação vetorial, um modelo de embeddings transforma o texto em um vetor, e a similaridade (aqui, o cosseno) entre o vetor da pergunta e os dos trechos ordena os resultados. Ela captura paráfrases e linguagem natural, mas tende a diluir identificadores exatos. O projeto usa o <code>nomic-embed-text</code>, da família Nomic Embed, de modelos de embeddings de texto com contexto longo treinados de forma reproduzível (NUSSBAUM et&nbsp;al., 2024), servido pelo Ollama (OLLAMA, [s.d.]), com vetores de 768 dimensões e os prefixos <code>search_query:</code> e <code>search_document:</code> recomendados para o modelo.</p>
+
+<h2 class="s" id="s2-4">2.4 Fusão de rankings e busca híbrida</h2>
+<p>Como a recuperação lexical e a vetorial erram de maneiras diferentes, é comum combiná-las. A fusão por ranks recíprocos (<i>reciprocal rank fusion</i>, RRF) soma, para cada documento, o inverso de uma constante <i>k</i> mais a sua posição em cada lista e ordena pela soma (CORMACK; CLARKE; BÜTTCHER, 2009):</p>
+<p class="eq"><i>RRF</i>(<i>d</i>) = Σ 1 / (<i>k</i> + <i>posição</i><sub><i>i</i></sub>(<i>d</i>))</p>
+<p class="ni">Como usa só as posições, a fusão dispensa normalizar escalas incomparáveis, como o cosseno e a pontuação do BM25. O projeto busca 20 candidatos em cada método e os combina com <i>k</i> = 60.</p>
+
+<h2 class="s" id="s2-5">2.5 Reranking com cross-encoders</h2>
+<p>Um reranker reordena os candidatos de uma primeira busca avaliando cada par pergunta-trecho conjuntamente, em geral com um modelo mais caro. Nogueira e Cho (2019) mostram o uso do BERT como classificador de relevância do par consulta-passagem para reordenar passagens candidatas. O projeto usa o FlashRank com o modelo <code>ms-marco-MultiBERT-L-12</code>, executado em CPU por ONNX. Esse modelo específico não é descrito nas referências deste trabalho; os resultados do capítulo 4 valem para ele, não para o reranking em geral.</p>
+
+<h2 class="s" id="s2-6">2.6 Modelos de geração</h2>
+<p>O Qwen2.5 é uma família de modelos de linguagem descrita no relatório técnico da Qwen Team (QWEN TEAM, 2024). O projeto usa a variante de 3 bilhões de parâmetros (<code>qwen2.5:3b</code>), executada localmente pelo Ollama (OLLAMA, [s.d.]), com temperatura 0 e semente 42 para reduzir a variação entre execuções. O ponto fraco observado nesse modelo foi o seguimento da instrução de citar cada afirmação (seção 4.5).</p>
+
+<h2 class="s" id="s2-7">2.7 Alucinação, fundamentação e intervalo de confiança</h2>
+<p>Neste trabalho, chama-se alucinação a afirmação que a resposta apresenta como baseada na documentação sem que o trecho citado a sustente, e chama-se fundamentada a resposta cujo trecho citado contém o trecho-fonte esperado. São definições operacionais, adotadas para permitir a medição automática: não substituem uma avaliação humana da correção semântica de cada resposta.</p>
+<p>Como as taxas são calculadas sobre poucas perguntas, todas vêm com o intervalo de confiança de 95% de Wilson, que estima o intervalo de uma proporção binomial e é adequado a amostras pequenas (WILSON, 1927). Com 50 perguntas, por exemplo, um Recall@5 de 92% (46 acertos) tem intervalo de 81% a 97%.</p>
+</section>
+
+<section class="cap" id="s3">
+<h1 class="p">3 METODOLOGIA</h1>
+
+<h2 class="s" id="s3-1">3.1 Natureza da pesquisa</h2>
+<p>Trata-se de uma pesquisa aplicada, de natureza experimental: constrói-se um sistema e comparam-se, com métricas, alternativas de projeto sobre um conjunto de perguntas fixo. As afirmações do trabalho apontam para evidências versionadas na pasta <code>evidencias/</code> do repositório, para que o leitor possa conferi-las. A formatação do texto segue as NBR 14724, 10520 e 6023 (ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS, [CONFERIR EDIÇÃO VIGENTE]).</p>
+
+<h2 class="s" id="s3-2">3.2 Arquitetura do sistema</h2>
+<p>A Figura 1 mostra a arquitetura. O usuário usa uma interface em Streamlit (STREAMLIT, [s.d.]), que fala só HTTP com uma API em FastAPI (FASTAPI, [s.d.]). A API orquestra a recuperação (busca vetorial e BM25, fusão por RRF e reranking opcional), a geração pelo Ollama e a verificação das citações, que decide entre devolver a resposta com as fontes ou recusar. Na ingestão, os documentos são divididos em chunks, transformados em embeddings e gravados no Qdrant (QDRANT, [s.d.]), com uma coleção por estratégia. Todos são software livre, e o Docker Compose declara seis serviços: <code>ollama</code>, <code>ollama-pull</code> (baixa os modelos e termina), <code>qdrant</code>, <code>ingest</code> (indexa a base e termina), <code>api</code> e <code>frontend</code>. O código é organizado em camadas, com os componentes que variam (<code>Embedder</code>, <code>LLM</code> e <code>Reranker</code>) definidos por protocolo, o que permite testar tudo com dublês, sem modelos reais.</p>
+<p class="cap-t" id="fig1">Figura 1 – Arquitetura do sistema</p>
+<figure>
+<svg viewBox="0 0 640 330" width="100%" role="img" aria-label="Diagrama da arquitetura: usuário, interface Streamlit, API FastAPI, recuperação, geração, verificação de citações, Qdrant, Ollama, FlashRank e ingestão" font-family="Arial, sans-serif" font-size="13">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#000"/></marker></defs>
+<g fill="#f2f2f2" stroke="#000" stroke-width="1">
+<rect x="10" y="8" width="190" height="52"/><rect x="225" y="8" width="190" height="52"/><rect x="440" y="8" width="190" height="52"/>
+<rect x="10" y="92" width="190" height="62"/><rect x="225" y="92" width="190" height="62"/><rect x="440" y="92" width="190" height="62"/>
+</g>
+<g fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5 3">
+<rect x="225" y="186" width="190" height="62"/><rect x="440" y="186" width="190" height="62"/><rect x="225" y="278" width="405" height="44"/>
+</g>
+<g fill="#000" text-anchor="middle">
+<text x="105" y="29">Usuário</text><text x="105" y="46">(navegador)</text>
+<text x="320" y="29">Interface</text><text x="320" y="46">Streamlit :8501</text>
+<text x="535" y="29">API</text><text x="535" y="46">FastAPI :8000</text>
+<text x="105" y="119">Verificação</text><text x="105" y="136">de citações (código)</text>
+<text x="320" y="119">Geração</text><text x="320" y="136">Ollama qwen2.5:3b</text>
+<text x="535" y="112">Recuperação</text><text x="535" y="129">vetorial + BM25 + RRF</text><text x="535" y="146">(reranking opcional)</text>
+<text x="320" y="206">Ollama</text><text x="320" y="223">qwen2.5:3b</text><text x="320" y="240">(geração)</text>
+<text x="535" y="206">Qdrant (fixed, recursive)</text><text x="535" y="223">Ollama nomic-embed-text</text><text x="535" y="240">FlashRank (reranker)</text>
+<text x="427" y="297">Ingestão: data/raw_docs → chunking</text><text x="427" y="314">fixed | recursive → embeddings → Qdrant</text>
+</g>
+<text x="105" y="214" text-anchor="middle" font-size="12" font-style="italic" fill="#000">Serviços locais</text>
+<text x="105" y="230" text-anchor="middle" font-size="12" font-style="italic" fill="#000">(contêineres Docker)</text>
+<g stroke="#000" stroke-width="1.4" fill="none">
+<line x1="200" y1="34" x2="223" y2="34" marker-end="url(#ar)"/>
+<line x1="415" y1="34" x2="438" y2="34" marker-end="url(#ar)"/>
+<line x1="535" y1="60" x2="535" y2="90" marker-end="url(#ar)"/>
+<line x1="440" y1="123" x2="417" y2="123" marker-end="url(#ar)"/>
+<line x1="225" y1="123" x2="202" y2="123" marker-end="url(#ar)"/>
+<line x1="105" y1="92" x2="105" y2="62" marker-end="url(#ar)"/>
+<line x1="535" y1="154" x2="535" y2="184" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line x1="320" y1="154" x2="320" y2="184" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line x1="535" y1="278" x2="535" y2="250" marker-end="url(#ar)"/>
+</g>
+<text x="114" y="80" font-size="11" fill="#000">resposta com fontes ou recusa</text>
+</svg>
+</figure>
+<p class="fonte">Fonte: elaborada pelos autores, a partir de <code>docs/arquitetura.md</code> do repositório do projeto.</p>
+<p>Os parâmetros fixados para todos os experimentos estão no Quadro 1.</p>
+<p class="cap-t" id="qua1">Quadro 1 – Parâmetros comuns a todos os experimentos</p>
+<table class="quadro">
+<thead><tr><th style="width:42%">Parâmetro</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Chunking de tamanho fixo (baseline)</td><td>janelas de 800 caracteres, sobreposição de 120</td></tr>
+<tr><td>Chunking recursivo</td><td>seção, parágrafos, linhas, frases e palavras, até 800 caracteres</td></tr>
+<tr><td>Candidatos por busca; constante do RRF; trechos enviados ao modelo (top-k)</td><td>20; 60; 5</td></tr>
+<tr><td>Embeddings e geração</td><td><code>nomic-embed-text</code> (768 dimensões); <code>qwen2.5:3b</code> com temperatura 0, semente 42, contexto de 4.096 tokens e até 512 tokens gerados</td></tr>
+<tr><td>Reranker</td><td>FlashRank <code>ms-marco-MultiBERT-L-12</code></td></tr>
+<tr><td>Verificação: cobertura mínima de citações; sustentação mínima; atribuição mínima</td><td>0,5; 0,3; 0,6 (filtro de relevância antes do modelo desativado)</td></tr>
+</tbody>
+</table>
+<p class="fonte">Fonte: elaborado pelos autores, a partir de <code>docker-compose.yml</code>, <code>.env.example</code> e <code>docs/arquitetura.md</code>.</p>
+
+<h2 class="s" id="s3-3">3.3 Base de conhecimento</h2>
+<p>A base é um guia técnico em português do ecossistema FastAPI, Pydantic, pytest e Docker, com 20 documentos Markdown (cerca de 58 mil caracteres e 131 seções) em <code>data/raw_docs/</code>, escrito para o projeto com apoio de IA e revisão do grupo, sem copiar a documentação oficial. Alguns assuntos ficaram de fora de propósito (como upload de arquivos, WebSockets, GraphQL, cache com Redis, limite de requisições e o número padrão de processos), porque originam as perguntas sem resposta do conjunto de teste. A escolha de uma base própria foi validada com o professor e é discutida como limitação na seção 5.3.</p>
+
+<h2 class="s" id="s3-4">3.4 Estratégias de chunking</h2>
+<p>Foram comparadas duas estratégias, ambas gerando o mesmo texto de embedding (nome do arquivo e da seção seguidos do texto), de modo que a comparação isole as fronteiras dos trechos. No chunking de tamanho fixo, o baseline, o texto é dividido em janelas de 800 caracteres com sobreposição de 120, o que gera 94 chunks de 717,9 caracteres em média. No chunking recursivo, o texto é dividido preferencialmente por seção e, quando uma parte excede o tamanho máximo, sucessivamente por parágrafos, linhas, frases e palavras, o que gera 136 chunks de 399,2 caracteres em média.</p>
+
+<h2 class="s" id="s3-5">3.5 Modos de recuperação</h2>
+<p>Foram comparados quatro modos: <code>vector</code> (embedding da pergunta e cosseno), <code>bm25</code> (ordenação lexical), <code>hybrid</code> (os 20 primeiros de cada método combinados por RRF) e <code>hybrid_rerank</code> (os candidatos da híbrida reordenados pelo FlashRank). O modo <code>vector</code> sobre chunks de tamanho fixo é o baseline, e o padrão do sistema é o chunking recursivo com busca híbrida.</p>
+
+<h2 class="s" id="s3-6">3.6 Geração e verificação de citações</h2>
+<p>O prompt manda usar só os trechos numerados, citar <code>[n]</code> em cada afirmação, copiar o código dos trechos e responder com a frase fixa “Não encontrei essa informação na documentação indexada.” quando a resposta não existir. Como um modelo de 3 bilhões de parâmetros nem sempre obedece, a recusa não depende só do prompt e tem três camadas:</p>
+<ol class="al">
+<li>antes do modelo, o sistema recusa se nenhum trecho foi recuperado ou se a similaridade do melhor trecho está abaixo de um limite (<code>MIN_VECTOR_SCORE</code>, desativado nos experimentos), sem chamar o modelo;</li>
+<li>no prompt, a instrução de usar só os trechos e de recusar;</li>
+<li>depois do modelo, em código (<code>generation/grounding.py</code>): as citações para trechos inexistentes são removidas, uma recusa continua sendo recusa mesmo com citação, e a resposta é descartada e trocada pela recusa (<code>ungrounded_answer</code>) quando não tem citação válida, quando menos de 50% das afirmações têm citação ou quando a maioria das afirmações citadas não compartilha ao menos 30% dos seus termos com os trechos que cita.</li>
+</ol>
+<p>Duas regras foram acrescentadas em 24 de novembro de 2026, a partir de falhas observadas (seção 4.5). A dos termos críticos exige que números, identificadores de código, qualificadores de escopo (“padrão”, “sempre”, “apenas”) e negações da afirmação existam no trecho citado: um só termo ausente recusa a resposta inteira. A de reparo e atribuição troca uma citação com número errado por outro trecho <i>do mesmo documento</i> que sustente a frase sozinho (razão mínima de 0,6) e dá a uma frase sem citação a de um único trecho que a sustente, nunca entre documentos diferentes. A verificação é lexical e não usa um segundo modelo, o que evita latência extra, mas limita o que ela detecta (seção 5.1).</p>
+
+<h2 class="s" id="s3-7">3.7 Conjuntos de teste e de desenvolvimento</h2>
+<p>O conjunto de teste (versão 2.1.0) tem 64 perguntas: 50 com resposta, com o trecho-fonte esperado e cobrindo os 20 documentos, e 14 sem resposta, entre elas 5 armadilhas próximas ao corpus (por exemplo, a opção <code>--workers</code> é documentada, mas o valor padrão não) e 2 de conhecimento geral (como “O que é HTML?”). Um chunk é relevante quando contém um dos trechos esperados, comparados sem acentos, sem crases e sem diferenciar maiúsculas, para que o Recall@<i>k</i> não dependa da estratégia de chunking; um teste automatizado confere que todo trecho esperado cabe inteiro em algum chunk das duas estratégias.</p>
+<p>Para reduzir o viés a favor da busca lexical, 14 perguntas foram reescritas em linguagem de usuário, sem copiar o identificador de código nem o trecho esperado (antes da reescrita, 17 das 50 perguntas continham o identificador esperado). O conjunto foi congelado antes da avaliação oficial: o campo <code>questions_sha256</code> é conferido por um teste automatizado, e qualquer mudança aparece no histórico do Git. Um conjunto de desenvolvimento separado (30 perguntas com resposta e 12 sem, sobre fatos que o de teste não usa) serve só para calibrar parâmetros e regras, e um teste garante que os dois não compartilham perguntas nem trechos esperados. Os dois foram redigidos com apoio de IA e revisados pelo grupo.</p>
+
+<h2 class="s" id="s3-8">3.8 Métricas e baseline</h2>
+<p>Na recuperação, medem-se o Recall@<i>k</i> (<i>k</i> = 1, 3, 5 e 10), a fração das perguntas com resposta em que algum dos <i>k</i> primeiros trechos contém o trecho-fonte esperado; o MRR, média do inverso da posição do primeiro trecho relevante; e o intervalo de confiança de 95% de Wilson do Recall@5. Na geração, medem-se, sobre as 64 perguntas, as perguntas com resposta que foram respondidas; as respostas fundamentadas (o trecho citado contém o trecho esperado), no total e entre as respondidas; as recusas corretas (perguntas sem resposta que o sistema recusou); as falsas recusas (perguntas com resposta que o sistema recusou); e as candidatas a alucinação (perguntas respondidas que não deveriam ter sido, por não terem resposta ou por citarem uma fonte errada). O baseline é o chunking de tamanho fixo com a busca só vetorial, na recuperação e na geração.</p>
+
+<h2 class="s" id="s3-9">3.9 Ambiente e procedimento</h2>
+<p>A avaliação oficial foi feita em 30 de novembro de 2026 sobre o commit <code>65bdd18</code>, com o Ollama real (<code>nomic-embed-text</code> e <code>qwen2.5:3b</code>), em CPU, no caminho Windows do projeto, com o Qdrant em modo local em disco. Foi rodada uma vez sobre o conjunto de teste, com <code>python -m eval.run_eval --reindex --generate</code> (19 minutos) e, para o baseline, <code>python -m eval.run_eval --generate --strategies fixed --modes vector --gen-strategy fixed --gen-mode vector</code> (17 minutos), com o código congelado. A avaliação de 15 de novembro (commit <code>3207b6b</code>) fica como histórico, porque a verificação mudou depois dela. A reprodução no Docker (seção 4.6) usou o Ollama 0.12.6 do <code>docker-compose.yml</code>. O repositório tem 207 testes automatizados (94% de cobertura) e uma integração contínua com lint, testes e build das imagens; não há chave de API nem <code>.env</code> versionado.</p>
+</section>
+
+<section class="cap" id="s4">
+<h1 class="p">4 RESULTADOS E DISCUSSÃO</h1>
+
+<h2 class="s" id="s4-1">4.1 Recuperação</h2>
+<p>A Tabela 1 e a Figura 2 mostram o desempenho da recuperação nas 50 perguntas com resposta, para as duas estratégias e os quatro modos. Os valores são idênticos aos da avaliação de 15 de novembro nas oito combinações, o que era esperado, porque a recuperação é determinística.</p>
+<p class="cap-t" id="tab1">Tabela 1 – Desempenho da recuperação (50 perguntas com resposta)</p>
+<table class="tab">
+<thead><tr><th class="l">Estratégia</th><th class="l">Modo</th><th>R@1</th><th>R@3</th><th>R@5</th><th>R@10</th><th>IC 95% de R@5</th><th>MRR</th><th>Latência média (ms)</th></tr></thead>
+<tbody>
+<tr><td class="l">fixed</td><td class="l">vector (baseline)</td><td>38%</td><td>70%</td><td>80%</td><td>90%</td><td>67–89%</td><td>0,55</td><td>43,1</td></tr>
+<tr><td class="l">fixed</td><td class="l">bm25</td><td>66%</td><td>88%</td><td>92%</td><td>98%</td><td>81–97%</td><td>0,77</td><td>0,1</td></tr>
+<tr><td class="l">fixed</td><td class="l">hybrid</td><td>54%</td><td>84%</td><td>92%</td><td>98%</td><td>81–97%</td><td>0,71</td><td>42,5</td></tr>
+<tr><td class="l">fixed</td><td class="l">hybrid_rerank</td><td>16%</td><td>48%</td><td>58%</td><td>80%</td><td>44–71%</td><td>0,37</td><td>2.713,7</td></tr>
+<tr><td class="l">recursive</td><td class="l">vector</td><td>58%</td><td>76%</td><td>82%</td><td>88%</td><td>69–90%</td><td>0,69</td><td>42,7</td></tr>
+<tr><td class="l">recursive</td><td class="l">bm25</td><td>70%</td><td>86%</td><td>90%</td><td>96%</td><td>79–96%</td><td>0,79</td><td>0,1</td></tr>
+<tr class="dest"><td class="l">recursive</td><td class="l">hybrid (padrão)</td><td>72%</td><td>82%</td><td>92%</td><td>96%</td><td>81–97%</td><td>0,79</td><td>42,7</td></tr>
+<tr><td class="l">recursive</td><td class="l">hybrid_rerank</td><td>28%</td><td>48%</td><td>56%</td><td>82%</td><td>42–69%</td><td>0,42</td><td>2.331,9</td></tr>
+</tbody>
+</table>
+<p class="fonte">Fonte: elaborada pelos autores, a partir de <code>evidencias/avaliacao/20261130-002403-principal-recursive-hybrid/retrieval_summary.csv</code>. R@<i>k</i> = Recall@<i>k</i>; IC = intervalo de confiança de Wilson; MRR = <i>mean reciprocal rank</i>.</p>
+
+<p class="cap-t" id="fig2">Figura 2 – Recall@5 por modo de recuperação e estratégia de chunking</p>
+<figure class="fig2">
+<svg viewBox="0 0 640 294" width="100%" role="img" aria-label="Gráfico de barras agrupadas do Recall@5 por modo de recuperação e estratégia" font-family="Arial, sans-serif" font-size="13">
+<line x1="70" x2="630" y1="244.0" y2="244.0" stroke="#d0d0d0" stroke-width="1"/>
+<text x="62" y="248.0" text-anchor="end" fill="#000">0%</text>
+<line x1="70" x2="630" y1="189.0" y2="189.0" stroke="#d0d0d0" stroke-width="1"/>
+<text x="62" y="193.0" text-anchor="end" fill="#000">25%</text>
+<line x1="70" x2="630" y1="134.0" y2="134.0" stroke="#d0d0d0" stroke-width="1"/>
+<text x="62" y="138.0" text-anchor="end" fill="#000">50%</text>
+<line x1="70" x2="630" y1="79.0" y2="79.0" stroke="#d0d0d0" stroke-width="1"/>
+<text x="62" y="83.0" text-anchor="end" fill="#000">75%</text>
+<line x1="70" x2="630" y1="24.0" y2="24.0" stroke="#d0d0d0" stroke-width="1"/>
+<text x="62" y="28.0" text-anchor="end" fill="#000">100%</text>
+<line x1="70" x2="630" y1="244" y2="244" stroke="#000" stroke-width="1"/>
+<rect x="92" y="68.0" width="46" height="176.0" fill="#4d4d4d" stroke="#000" stroke-width="0.6"/>
+<line x1="115" x2="115" y1="48.2" y2="96.6" stroke="#000" stroke-width="1.4"/>
+<line x1="110" x2="120" y1="48.2" y2="48.2" stroke="#000" stroke-width="1.4"/>
+<line x1="110" x2="120" y1="96.6" y2="96.6" stroke="#000" stroke-width="1.4"/>
+<text x="115" y="236" text-anchor="middle" font-weight="bold" fill="#fff">80%</text>
+<rect x="140" y="63.6" width="46" height="180.4" fill="#c4c4c4" stroke="#000" stroke-width="0.6"/>
+<line x1="163" x2="163" y1="46.0" y2="92.2" stroke="#000" stroke-width="1.4"/>
+<line x1="158" x2="168" y1="46.0" y2="46.0" stroke="#000" stroke-width="1.4"/>
+<line x1="158" x2="168" y1="92.2" y2="92.2" stroke="#000" stroke-width="1.4"/>
+<text x="163" y="236" text-anchor="middle" font-weight="bold" fill="#000">82%</text>
+<text x="140" y="264" text-anchor="middle" fill="#000">vector (baseline)</text>
+<rect x="232" y="41.6" width="46" height="202.4" fill="#4d4d4d" stroke="#000" stroke-width="0.6"/>
+<line x1="255" x2="255" y1="30.6" y2="65.8" stroke="#000" stroke-width="1.4"/>
+<line x1="250" x2="260" y1="30.6" y2="30.6" stroke="#000" stroke-width="1.4"/>
+<line x1="250" x2="260" y1="65.8" y2="65.8" stroke="#000" stroke-width="1.4"/>
+<text x="255" y="236" text-anchor="middle" font-weight="bold" fill="#fff">92%</text>
+<rect x="280" y="46.0" width="46" height="198.0" fill="#c4c4c4" stroke="#000" stroke-width="0.6"/>
+<line x1="303" x2="303" y1="32.8" y2="70.2" stroke="#000" stroke-width="1.4"/>
+<line x1="298" x2="308" y1="32.8" y2="32.8" stroke="#000" stroke-width="1.4"/>
+<line x1="298" x2="308" y1="70.2" y2="70.2" stroke="#000" stroke-width="1.4"/>
+<text x="303" y="236" text-anchor="middle" font-weight="bold" fill="#000">90%</text>
+<text x="280" y="264" text-anchor="middle" fill="#000">bm25</text>
+<rect x="372" y="41.6" width="46" height="202.4" fill="#4d4d4d" stroke="#000" stroke-width="0.6"/>
+<line x1="395" x2="395" y1="30.6" y2="65.8" stroke="#000" stroke-width="1.4"/>
+<line x1="390" x2="400" y1="30.6" y2="30.6" stroke="#000" stroke-width="1.4"/>
+<line x1="390" x2="400" y1="65.8" y2="65.8" stroke="#000" stroke-width="1.4"/>
+<text x="395" y="236" text-anchor="middle" font-weight="bold" fill="#fff">92%</text>
+<rect x="420" y="41.6" width="46" height="202.4" fill="#c4c4c4" stroke="#000" stroke-width="0.6"/>
+<line x1="443" x2="443" y1="30.6" y2="65.8" stroke="#000" stroke-width="1.4"/>
+<line x1="438" x2="448" y1="30.6" y2="30.6" stroke="#000" stroke-width="1.4"/>
+<line x1="438" x2="448" y1="65.8" y2="65.8" stroke="#000" stroke-width="1.4"/>
+<text x="443" y="236" text-anchor="middle" font-weight="bold" fill="#000">92%</text>
+<text x="420" y="264" text-anchor="middle" fill="#000">hybrid (padrão)</text>
+<rect x="512" y="116.4" width="46" height="127.6" fill="#4d4d4d" stroke="#000" stroke-width="0.6"/>
+<line x1="535" x2="535" y1="87.8" y2="147.2" stroke="#000" stroke-width="1.4"/>
+<line x1="530" x2="540" y1="87.8" y2="87.8" stroke="#000" stroke-width="1.4"/>
+<line x1="530" x2="540" y1="147.2" y2="147.2" stroke="#000" stroke-width="1.4"/>
+<text x="535" y="236" text-anchor="middle" font-weight="bold" fill="#fff">58%</text>
+<rect x="560" y="120.8" width="46" height="123.2" fill="#c4c4c4" stroke="#000" stroke-width="0.6"/>
+<line x1="583" x2="583" y1="92.2" y2="151.6" stroke="#000" stroke-width="1.4"/>
+<line x1="578" x2="588" y1="92.2" y2="92.2" stroke="#000" stroke-width="1.4"/>
+<line x1="578" x2="588" y1="151.6" y2="151.6" stroke="#000" stroke-width="1.4"/>
+<text x="583" y="236" text-anchor="middle" font-weight="bold" fill="#000">56%</text>
+<text x="560" y="264" text-anchor="middle" fill="#000">hybrid_rerank</text>
+<text transform="translate(16 134) rotate(-90)" text-anchor="middle" fill="#000">Recall@5</text>
+<rect x="70" y="272" width="14" height="14" fill="#4d4d4d" stroke="#000" stroke-width="0.6"/>
+<text x="90" y="284" fill="#000">fixed</text>
+<rect x="150" y="272" width="14" height="14" fill="#c4c4c4" stroke="#000" stroke-width="0.6"/>
+<text x="170" y="284" fill="#000">recursive</text>
+<text x="260" y="284" fill="#000">Barras de erro: intervalo de confiança de 95% (Wilson)</text>
+</svg>
+</figure>
+<p class="fonte">Fonte: elaborada pelos autores, a partir de <code>evidencias/avaliacao/20261130-002403-principal-recursive-hybrid/retrieval_summary.csv</code>. A barra mais à esquerda (fixed + vector) é o baseline.</p>
+
+<p>No Recall@5, a busca híbrida e a BM25 empatam com 92% no chunking de tamanho fixo, e no recursivo a híbrida chega a 92% e a BM25, a 90%. A busca só vetorial, usada como baseline, fica em 80% (fixed) e 82% (recursive). Os intervalos de confiança da híbrida, da BM25 e da vetorial se sobrepõem (por exemplo, 81–97% contra 69–90% no recursivo), de modo que, com 50 perguntas, a vantagem da híbrida sobre as outras duas não é conclusiva. Ela se destaca nas primeiras posições com o chunking recursivo: Recall@1 de 72%, contra 58% da vetorial e 70% da BM25, e MRR de 0,79.</p>
+<p>O resultado mais nítido é o do reranking: o Recall@5 cai para 58% (fixed) e 56% (recursive), com intervalos de 44–71% e 42–69%, que não se sobrepõem ao da híbrida (81–97%), e a latência média da recuperação sobe de cerca de 43 ms para 2,3 a 2,7 s. Na decisão de arquitetura de 14 de novembro de 2026 (ADR 002), a hipótese de que o FlashRank truncava os trechos (<i>max_length</i> de 128 tokens) foi testada com 128, 256 e 512 tokens e descartada: o Recall@5 ficou entre 56% e 70% em todos os casos. O modelo reordena mal trechos técnicos em português e chegou a dar nota 0,998 a trechos sem relação com a pergunta. Por isso o padrão passou a ser a busca híbrida sem reranking. O resultado vale para esse modelo de reranker neste corpus, não para o reranking em geral.</p>
+<p>Entre as estratégias de chunking, não há vantagem consistente: com a busca híbrida, o chunking recursivo é melhor no Recall@1 (72% contra 54%), o de tamanho fixo é melhor no Recall@10 (98% contra 96%), e o Recall@5 é igual (92%). A comparação deve ser lida junto com o tamanho dos chunks (717,9 contra 399,2 caracteres), pois com o mesmo <i>k</i> os chunks fixos entregam quase o dobro de texto ao modelo.</p>
+<p>Os trechos esperados do conjunto de teste são literais, o que favorece a BM25. Na primeira medição (14/11/2026, pela API, versão 2.0.0 do conjunto), a híbrida chegava a 98% (fixed) e 96% (recursive) de Recall@5; depois da reescrita de 14 perguntas (versão 2.1.0), ficou em 92% nas duas. A queda é compatível com a redução do viés, mas não o prova, e a BM25 ainda atinge 90% a 92%.</p>
+
+<h2 class="s" id="s4-2">4.2 Geração</h2>
+<p>A Tabela 2 mostra as métricas de geração das 64 perguntas (50 com resposta e 14 sem), para a configuração padrão (<code>recursive</code> com <code>hybrid</code>) e para o baseline (<code>fixed</code> com <code>vector</code>), com a avaliação de 15 de novembro como histórico.</p>
+<p class="cap-t" id="tab2">Tabela 2 – Desempenho da geração (64 perguntas)</p>
+<table class="tab">
+<thead><tr><th class="l">Métrica</th><th>Baseline fixed + vector</th><th>Padrão recursive + hybrid</th><th>Padrão em 15/11 (histórico)</th></tr></thead>
+<tbody>
+<tr><td class="l">Perguntas respondidas (das 50 com resposta)</td><td>66% (33/50)</td><td class="dest">74% (37/50)</td><td>62% (31/50)</td></tr>
+<tr><td class="l">Fundamentadas no total (das 50)</td><td>54% (IC 40–67%)</td><td>70% (IC 56–81%)</td><td>58%</td></tr>
+<tr><td class="l">Fundamentadas entre as respondidas</td><td>81,8% (27/33)</td><td>94,6% (35/37)</td><td>93,5% (29/31)</td></tr>
+<tr><td class="l">Recusas corretas (das 14 sem resposta)</td><td>100% (14/14)</td><td>100% (14/14)</td><td>92,9% (13/14)</td></tr>
+<tr><td class="l">Falsas recusas (das 50 com resposta)</td><td>34% (17/50)</td><td>26% (13/50)</td><td>38%</td></tr>
+<tr><td class="l">Candidatas a alucinação</td><td>1 (q32)</td><td>0</td><td>1 (u07)</td></tr>
+</tbody>
+</table>
+<p class="fonte">Fonte: elaborada pelos autores, a partir de <code>summary.json</code> e <code>generation_per_question.csv</code> das pastas <code>evidencias/avaliacao/20261130-*</code> e <code>20261115-*</code>. IC = intervalo de confiança de Wilson.</p>
+<p>Na configuração padrão, 37 das 50 perguntas com resposta foram respondidas, e 35 dessas 37 estão fundamentadas (94,6%); as duas restantes citaram o arquivo certo, mas um trecho que não contém o trecho esperado (a fundamentação medida só pelo arquivo citado é de 74%, ou 37 de 50). Nenhuma das 14 perguntas sem resposta foi respondida, e a lista de candidatas a alucinação ficou vazia. O custo é a recusa estrita: 13 das 50 perguntas com resposta (26%) foram recusadas, 10 por resposta sem sustentação suficiente (<code>ungrounded_answer</code>) e 3 por recusa do próprio modelo. O tempo médio por pergunta foi de 12,7 s (mediana de 11,2 s; máximo de 30,8 s), em CPU, incluindo as recusas.</p>
+
+<h2 class="s" id="s4-3">4.3 Configuração padrão e baseline</h2>
+<p>A direção é a mesma em todas as métricas: o padrão responde mais (74% contra 66%), tem mais respostas fundamentadas entre as respondidas (94,6% contra 81,8%), menos falsas recusas (26% contra 34%) e nenhuma candidata a alucinação, enquanto o baseline tem uma, a q32 (caso 6). Mas, com 50 perguntas, os intervalos de confiança se sobrepõem (Recall@5: 81–97% contra 67–89%; fundamentadas no total: 56–81% contra 40–67%), e por isso este trabalho <b>não afirma</b> que o padrão supera o baseline com significância estatística. Os 100% de recusas corretas dos dois não distinguem as configurações e incluem a pergunta u07, que motivou a regra dos termos críticos: para ela, o resultado mostra que a regra faz o que foi desenhada para fazer, e não é uma estimativa independente. As outras 13 já eram recusadas pela verificação anterior (seção 4.4).</p>
+
+<h2 class="s" id="s4-4">4.4 Reprodutibilidade e isolamento do efeito do modelo</h2>
+<p>As avaliações de 15 de novembro (commit <code>3207b6b</code>) e de 30 de novembro (commit <code>65bdd18</code>) diferem em duas coisas ao mesmo tempo: a verificação de citações mudou em 24 de novembro, e as respostas brutas do modelo também. A recuperação saiu idêntica, mas 31 das 64 respostas brutas mudaram, apesar de temperatura 0, semente 42, mesmo modelo, prompt e conjunto de teste. O Ollama foi atualizado de 0.40.16 para 0.40.18 entre as execuções, mas essa causa <b>não foi confirmada</b>. Para separar os efeitos sem chamar o modelo de novo, a verificação antiga e a atual foram aplicadas às respostas brutas das duas rodadas, sobre os mesmos trechos (Tabela 3).</p>
+<p class="cap-t" id="tab3">Tabela 3 – Perguntas respondidas por verificação e por rodada de respostas do modelo</p>
+<table class="tab">
+<thead><tr><th class="l">Respostas brutas do modelo</th><th>Verificação de 15/11</th><th>Verificação atual</th></tr></thead>
+<tbody>
+<tr><td class="l">Rodada de 15/11</td><td>31/50 respondidas; recusas corretas 13/14 (u07 aceita)</td><td>37/50; recusas corretas 14/14</td></tr>
+<tr><td class="l">Rodada de 30/11</td><td>36/50 respondidas; recusas corretas 13/14 (u07 aceita)</td><td>37/50; recusas corretas 14/14</td></tr>
+</tbody>
+</table>
+<p class="fonte">Fonte: elaborada pelos autores, a partir de <code>evidencias/avaliacao/isolamento-modelo-verificacao/resultado.json</code>.</p>
+<p>Com as mesmas respostas, a verificação atual responde mais (6 a mais na rodada de 15/11 e 1 a mais na de 30/11) e barra o u07 nas duas. Mas, com a verificação antiga, as respostas de 30/11 rendem 5 respondidas a mais: parte da melhora de 62% para 74% <b>não é mérito do código</b>. A verificação atual é estável (37 respondidas nas duas rodadas, contra 31 e 36 da antiga) e, em nenhuma das quatro combinações, houve resposta com fonte errada.</p>
+
+<h2 class="s" id="s4-5">4.5 Casos de falha</h2>
+<p>Seis casos foram analisados (Quadro 2); o detalhamento está em <code>evidencias/falhas/casos-de-falha.md</code>.</p>
+<p class="cap-t" id="qua2">Quadro 2 – Casos de falha analisados</p>
+<table class="quadro">
+<thead><tr><th style="width:5%">Nº</th><th style="width:14%">Categoria</th><th style="width:30%">O que ocorreu</th><th style="width:28%">Correção</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Recuperação</td><td>O reranker, então padrão, derrubava o Recall@5 para 58–60%, contra 96–98% da híbrida</td><td>O padrão passou a ser <code>hybrid</code></td><td>Recall@5 de 60% para 96% (14/11); 92% na avaliação oficial</td></tr>
+<tr><td>2</td><td>Recusa indevida</td><td>Com o print de um erro, a leitura e a busca acertaram, mas o modelo de geração recusou</td><td>Regra de prompt testada (6/9 antes e depois) e retirada</td><td>Sem melhora com o modelo de 3B</td></tr>
+<tr><td>3</td><td>Alucinação</td><td>u07: valor padrão inventado a partir de uma recomendação para Kubernetes</td><td>Termos críticos (números, identificadores, qualificadores e negações)</td><td>u07 recusado em 30/11; não independente</td></tr>
+<tr><td>4</td><td>Recusa indevida</td><td>16 das 50 perguntas com resposta descartadas por baixa cobertura de citações</td><td>Parser de citação isolada, reparo no mesmo documento e atribuição</td><td>Falsas recusas de 38% para 26%, em parte por efeito do modelo</td></tr>
+<tr><td>5</td><td>Recusa indevida (erro de código)</td><td>Resposta “explicação + código” descartada: a introdução terminada em “:” era ignorada</td><td>Introduções com citação passaram a contar; testes de regressão</td><td>q22 respondida citando <code>testes.md</code></td></tr>
+<tr><td>6</td><td>Geração</td><td>q32 (baseline): recusa seguida de comentário citado, aceita como resposta parcial</td><td>Proposta, não aplicada: tratar como recusa a resposta que começa com a frase de recusa</td><td>Pendente; sem caso no padrão</td></tr>
+</tbody>
+</table>
+<p class="fonte">Fonte: elaborado pelos autores, a partir de <code>evidencias/falhas/casos-de-falha.md</code>.</p>
+<p>O caso 3 mostra o limite de uma verificação lexical. A pergunta “Quantos workers o <code>fastapi run</code> usa por padrão?” é uma armadilha: a opção <code>--workers</code> é documentada, mas o valor padrão não. O trecho que o modelo citou diz:</p>
+<blockquote class="longa">O comando <code>fastapi run</code> aceita a opção <code>--workers</code> para iniciar vários processos e usar mais núcleos da CPU, por exemplo <code>fastapi run --workers 4 main.py</code>. Em um cluster com Kubernetes, o recomendado é rodar um único processo por container e deixar a replicação a cargo do próprio cluster, que cria mais containers conforme a demanda.</blockquote>
+<p class="citacao-fonte">Fonte: base de conhecimento do projeto, <code>data/raw_docs/implantacao.md</code>.</p>
+<p>O modelo respondeu “O comando <code>fastapi run</code> usa por padrão um único processo. [1]”, transformando uma recomendação para um caso específico em valor padrão; a frase reaproveita palavras do trecho e passava na sustentação média. A regra dos termos críticos exige que “padrão” exista no trecho citado, e a resposta passou a ser recusada. Como a regra foi desenhada a partir desse caso, que está no conjunto de teste congelado, o resultado não é independente.</p>
+<p>O caso 6 é o inverso: uma resposta sem conteúdo útil que a verificação aceitou. A q32 do baseline recebeu o texto abaixo, que na prática é uma recusa; a regra de resposta parcial não a distingue de uma resposta que cita <code>primeiros-passos.md</code>, e a correção proposta não foi aplicada, para não alterar o código depois da avaliação oficial.</p>
+<blockquote class="longa">Não encontrei essa informação na documentação indexada. [4] Fonte: primeiros-passos.md › Primeiros passos &gt; Documentação interativa automaticamente em outras linguagens. [4] Este trecho fala sobre métodos HTTP e metadados das rotas, mas não aborda diretamente se o FastAPI filtra e converte os dados quando a rota devolve um objeto de resposta pronto.</blockquote>
+<p class="citacao-fonte">Fonte: resposta bruta do modelo, <code>evidencias/avaliacao/20261130-004252-baseline-fixed-vector/generation_per_question.csv</code>, linha q32.</p>
+
+<h2 class="s" id="s4-6">4.6 Reprodução no Docker</h2>
+<p>O caminho Docker foi executado de ponta a ponta em 30 de novembro de 2026, a partir do zero (sem imagens do projeto, volumes ou modelos), sem alterar o <code>docker-compose.yml</code> nem os Dockerfiles; as saídas brutas estão em <code>evidencias/docker/</code>. A primeira subida levou 5 min 43 s, com internet rápida, e a segunda, com cache, 20 s. Os serviços <code>ollama-pull</code> e <code>ingest</code> terminaram com código 0, a <code>api</code> ficou saudável e o <code>frontend</code> subiu. O <code>GET /health</code> informou as coleções <code>fixed</code> (94) e <code>recursive</code> (136) e os modos <code>ollama</code> e <code>server</code>. A pergunta sobre fixtures foi respondida citando <code>pytest-fixtures.md</code> (19 a 28 s), e “O que é HTML?” foi recusada (13 a 14 s). A recuperação reproduzida no container (<code>eval.run_eval</code>, sem geração) deu Recall@5 de 0,92 (46 de 50) para <code>recursive</code> com <code>hybrid</code>, igual ao oficial, com posições idênticas nas 50 perguntas dentro do top-5. A leitura de um print (opcional) também funcionou, sem erro de serviço, e a resposta final foi a recusa do caso 2. Só a recuperação foi reproduzida no container; as taxas de geração oficiais vêm do caminho Windows.</p>
+</section>
+
+<section class="cap" id="s5">
+<h1 class="p">5 LIMITAÇÕES E AMEAÇAS À VALIDADE</h1>
+
+<h2 class="s" id="s5-1">5.1 Validade interna e estatística</h2>
+<ol class="al">
+<li><b>Amostra pequena.</b> Com 50 perguntas com resposta, os intervalos de confiança são largos e se sobrepõem entre o padrão e o baseline; com 14 sem resposta, os 100% de recusas têm intervalo de cerca de 78% a 100%.</li>
+<li><b>Resultado não independente.</b> A regra dos termos críticos nasceu de um caso do conjunto de teste (u07); as decisões de limiar usaram só o conjunto de desenvolvimento (42 perguntas, poucas para concluir algo), mas, para esse caso, o teste deixou de ser uma estimativa limpa.</li>
+<li><b>Variação da geração.</b> Cada configuração foi gerada uma vez, sem medida da variância entre execuções, e a temperatura 0 com semente fixa não garantiu reprodutibilidade (31 de 64 respostas mudaram). A causa é uma hipótese.</li>
+<li><b>Verificação lexical.</b> Não detecta uma paráfrase errada que reaproveite os termos do trecho: no conjunto de desenvolvimento, 2 de 15 respostas forjadas ainda foram aceitas, e uma resposta errada real (d16, <code>env_file</code> do Compose em vez de <code>lru_cache</code>) passou.</li>
+<li><b>Modelo de 3 bilhões de parâmetros.</b> Gera 26% de falsas recusas, e a correção do caso 6 não foi aplicada nem medida.</li>
+</ol>
+
+<h2 class="s" id="s5-2">5.2 Validade de construto</h2>
+<ol class="al">
+<li><b>O Recall@<i>k</i> é um proxy.</b> Mede se o trecho literal esperado chegou ao modelo, não se a resposta está correta.</li>
+<li><b>“Fundamentada” é uma definição operacional.</b> Significa que o trecho citado contém o esperado: não mede correção semântica nem completude, e este trabalho não apresenta avaliação humana sistemática das 64 respostas. A base e as perguntas foram redigidas com apoio de IA, o que pode alinhá-las ao modelo de formas não medidas.</li>
+</ol>
+
+<h2 class="s" id="s5-3">5.3 Validade externa</h2>
+<ol class="al">
+<li><b>Base própria e pequena.</b> São 20 documentos e 136 chunks. Com poucos distratores, a recuperação é mais fácil do que numa documentação real, e os resultados não se generalizam para bases grandes.</li>
+<li><b>Um idioma, um domínio, um modelo.</b> Só português, só FastAPI, Pydantic, pytest e Docker, um modelo de geração, um reranker e uma máquina, em CPU. A documentação oficial do FastAPI pode ser indexada, mas não tem conjunto de teste.</li>
+<li><b>Ambientes diferentes.</b> A avaliação oficial rodou no caminho Windows; no Docker foi reproduzida só a recuperação, com outra versão do Ollama.</li>
+</ol>
+
+<h2 class="s" id="s5-4">5.4 Riscos éticos e de segurança</h2>
+<p>A base e os conjuntos de perguntas não têm dados pessoais. As perguntas dos usuários podem ter, e por isso a interface avisa para não digitá-los; os logs gravam a pergunta truncada em 200 caracteres, não gravam o endereço IP e ficam só na máquina de quem executa. A API não tem autenticação nem limite de requisições, foi feita para uso local e não deve ser exposta à internet. A injeção de instruções a partir dos documentos é mitigada (só se indexam documentos do repositório), não eliminada. O <code>qwen2.5:3b</code> está sob a Qwen Research License, de uso acadêmico e não comercial. Uma resposta com citação parece autoritativa: quem usa deve conferir a fonte citada.</p>
+
+<h2 class="s" id="s5-5">5.5 Trabalhos futuros</h2>
+<ol class="al">
+<li>verificação semântica das respostas (inferência de linguagem natural ou um modelo como juiz), um modelo de geração maior e outro modelo de reranker, medidos nos mesmos conjuntos;</li>
+<li>tratar como recusa a resposta que comece com a frase de recusa (caso 6) e reavaliar;</li>
+<li>repetir a geração várias vezes para estimar a variância e avaliar sobre a documentação oficial do FastAPI, com mais perguntas.</li>
+</ol>
+</section>
+
+<section class="cap" id="s6">
+<h1 class="p">6 CONCLUSÃO</h1>
+<p>Este trabalho construiu e avaliou um assistente RAG local, de custo zero, para uma documentação técnica em português, com citação de fontes e recusa quando a resposta não consta. Na avaliação oficial de 30 de novembro de 2026, a configuração padrão (chunking recursivo e busca híbrida) obteve Recall@5 de 92%, 74% de perguntas respondidas, 94,6% de respostas fundamentadas entre as respondidas, 14 recusas corretas em 14 e nenhuma candidata a alucinação, ao custo de 26% de falsas recusas.</p>
+<p>Quanto aos objetivos, a busca híbrida e a BM25 superaram a busca só vetorial no Recall@5 neste corpus, mas as diferenças não são conclusivas com 50 perguntas; o chunking recursivo não superou o de tamanho fixo no Recall@5; o reranker testado piorou a recuperação de forma nítida, o que levou a retirá-lo do padrão; e a verificação de citações em código, com a regra de termos críticos, barrou a alucinação observada, embora não barre uma paráfrase errada que reaproveite as palavras do trecho. Os seis casos de falha mostram que parte das correções funcionou (reranker, bug do formato “explicação + código”, termos críticos) e parte ficou como proposta (modelo maior, caso 6).</p>
+<p>O trabalho não prova que a configuração padrão supera o baseline, e os resultados valem para uma base pequena, escrita para o projeto, avaliada com um modelo de 3 bilhões de parâmetros em CPU. O que ele entrega é um experimento que outra pessoa consegue repetir com um comando (inclusive em contêineres, onde a recuperação foi reproduzida), com conjunto de teste congelado, números oficiais versionados e uma lista explícita do que ainda falta medir.</p>
+</section>
+
+<section class="cap" id="referencias">
+<h1 class="p nn">Referências</h1>
+<p class="ref">ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. <b>NBR 6023</b>: informação e documentação: referências: elaboração. Rio de Janeiro: ABNT, <span class="pendente">[CONFERIR EDIÇÃO VIGENTE]</span>.</p>
+<p class="ref">______. <b>NBR 10520</b>: informação e documentação: citações em documentos: apresentação. Rio de Janeiro: ABNT, <span class="pendente">[CONFERIR EDIÇÃO VIGENTE]</span>.</p>
+<p class="ref">______. <b>NBR 14724</b>: informação e documentação: trabalhos acadêmicos: apresentação. Rio de Janeiro: ABNT, <span class="pendente">[CONFERIR EDIÇÃO VIGENTE]</span>.</p>
+<p class="ref">CORMACK, Gordon V.; CLARKE, Charles L. A.; BÜTTCHER, Stefan. Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. <i>In</i>: <b>Proceedings of the 32nd International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR '09)</b>. 2009. p. 758-759.</p>
+<p class="ref">FASTAPI. <b>[Documentação oficial do FastAPI]</b>. Disponível em: https://fastapi.tiangolo.com. Acesso em: 30 nov. 2026.</p>
+<p class="ref">LEWIS, Patrick <i>et al</i>. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. <i>In</i>: <b>Advances in Neural Information Processing Systems 33 (NeurIPS 2020)</b>. 2020. arXiv:2005.11401.</p>
+<p class="ref">NOGUEIRA, Rodrigo; CHO, Kyunghyun. <b>Passage Re-ranking with BERT</b>. 2019. arXiv:1901.04085.</p>
+<p class="ref">NUSSBAUM, Zach <i>et al</i>. <b>Nomic Embed: Training a Reproducible Long Context Text Embedder</b>. 2024. arXiv:2402.01613.</p>
+<p class="ref">OLLAMA. <b>[Documentação oficial do Ollama]</b>. Disponível em: https://ollama.com. Acesso em: 30 nov. 2026.</p>
+<p class="ref">QDRANT. <b>[Documentação oficial do Qdrant]</b>. Disponível em: https://qdrant.tech/documentation/. Acesso em: 30 nov. 2026.</p>
+<p class="ref">QWEN TEAM. <b>Qwen2.5 Technical Report</b>. 2024. arXiv:2412.15115.</p>
+<p class="ref">ROBERTSON, Stephen; ZARAGOZA, Hugo. The Probabilistic Relevance Framework: BM25 and Beyond. <b>Foundations and Trends in Information Retrieval</b>, v. 3, n. 4, p. 333-389, 2009.</p>
+<p class="ref">STREAMLIT. <b>[Documentação oficial do Streamlit]</b>. Disponível em: https://docs.streamlit.io. Acesso em: 30 nov. 2026.</p>
+<p class="ref">WILSON, Edwin B. Probable inference, the law of succession, and statistical inference. <b>Journal of the American Statistical Association</b>, v. 22, n. 158, p. 209-212, 1927.</p>
+</section>
+
+<section class="cap" id="apA">
+<h1 class="p nn">Apêndice A – Declaração de uso de IA e contribuição dos autores</h1>
+<h2 class="s">A.1 IA no desenvolvimento</h2>
+<p>O código, os testes, os documentos e os dois subagentes de revisão (<code>.claude/agents/</code>) foram desenvolvidos com o Claude Code, da Anthropic, com os modelos Claude Opus 5.5 (interações 1 a 8) e Claude Sonnet 5.5 (interação 9), registrados interação por interação em <code>PROMPTS.md</code> (9 interações, cada uma com o prompt, o que foi aceito, corrigido ou descartado e o motivo). O grupo responde por todo o código, independentemente de quem ou do que o escreveu. <span class="pendente">[PREENCHER: plano do Claude Code usado e como ele atende à regra de custo zero]</span>, informação que o próprio README do projeto deixa em aberto.</p>
+<h2 class="s">A.2 IA em execução</h2>
+<p>O produto entregue usa só modelos abertos executados localmente pelo Ollama (<code>qwen2.5:3b</code> na geração, <code>nomic-embed-text</code> nos embeddings e, opcionalmente, <code>qwen2.5vl:3b</code> para ler prints), além do reranker FlashRank. Não usa chave de API, serviço pago nem envio de dados a terceiros.</p>
+<h2 class="s">A.3 O que a IA errou</h2>
+<p>O registro em <code>PROMPTS.md</code> documenta os erros, entre eles: um <code>.dockerignore</code> que excluía os arquivos <code>*.md</code> e tiraria a base da imagem; uma limpeza de HTML que apagaria textos como <code>Bearer &lt;token&gt;</code>; um erro de sobreposição no chunking de tamanho fixo, pego por um teste; arquivos YAML inválidos; a escolha de uma fonte comercial na interface; uma verificação que aceitava recusa com citação e conhecimento externo com uma citação qualquer, apontada por um subagente; o reranker como padrão, que piorava a recuperação e só foi percebido na validação com dados reais; duas regras de prompt sem ganho medido, que foram retiradas; e um script de análise que falhou na primeira execução. Dois limites persistem: a alucinação do caso 3 passou por uma verificação desenhada pela própria IA, e o modelo de 3B ainda recusa perguntas que têm resposta.</p>
+<h2 class="s">A.4 IA na escrita deste trabalho</h2>
+<p>Este texto foi redigido como rascunho com apoio do Claude Code, a partir de documentos e evidências do repositório, sem fontes além das listadas nas Referências. Os números vêm dos arquivos de <code>evidencias/</code>. O grupo deve revisar o texto e conferir <b>todas</b> as referências e citações na fonte original antes da entrega.</p>
+<h2 class="s">A.5 Contribuição dos autores</h2>
+<p>Conforme os papéis registrados no README do projeto: Gustavo Correa Lima, backend, arquitetura, pipeline RAG e infraestrutura; Larissa Paula de Almeida Campos, dados, conjunto de avaliação de 50 perguntas e testes automatizados; Rafael Dourado Coimbra, interface web, documentação técnica e pesquisa em padrão ABNT. As mudanças da verificação de citações de 24 de novembro (termos críticos, reparo e atribuição) são atribuídas a Rafael Dourado Coimbra em <code>PROMPTS.md</code>. <span class="pendente">[PREENCHER: conferir e detalhar a contribuição individual de cada integrante e o histórico de commits e pull requests antes da entrega]</span></p>
+</section>
+
+<section class="cap" id="apB">
+<h1 class="p nn">Apêndice B – Comandos para reproduzir os resultados</h1>
+<p class="ni">Com o Docker Desktop aberto, na raiz do repositório (as saídas esperadas estão em <code>evidencias/docker/</code> e <code>evidencias/avaliacao/</code>):</p>
+<ol class="al">
+<li>subir o sistema: <code>docker compose up --build</code> (interface em <code>http://localhost:8501</code> e API em <code>http://localhost:8000</code>); se o Ollama do Windows ocupar a porta 11434, definir antes <code>OLLAMA_PORT=11435</code>;</li>
+<li>reproduzir a recuperação no container: <code>docker compose run --rm api python -m eval.run_eval --strategies recursive --modes hybrid --k 5</code>, que deve mostrar Recall@5 de 0,92;</li>
+<li>repetir a avaliação oficial com geração (cerca de 30 minutos em CPU): <code>docker compose run --rm api python -m eval.run_eval --reindex --generate</code>; a geração varia entre execuções;</li>
+<li>rodar os testes, sem Docker: <code>python -m pytest -q</code> (207 testes) e <code>python -m ruff check .</code>.</li>
+</ol>
+</section>
+
+</div>
+</body>
+</html>
