@@ -1,0 +1,370 @@
+id,question,answerable,refused,refusal_reason,answer,raw_answer,n_citations,cited_sources,expected_source,grounded_snippet,grounded_source,citation_coverage,latency_ms,llm_mode,embed_mode
+q01,Como instalo o FastAPI junto com o servidor e a ferramenta de linha de comando?,True,False,,"- Para instalar o FastAPI junto com o servidor e a ferramenta de linha de comando, siga as instruções abaixo:
+
+[1] Instale o FastAPI e o servidor Uvicorn usando os extras padrão, que incluem o FastAPI e a ferramenta de linha de comando `fastapi`. Antes de instalar, crie e ative um ambiente virtual para evitar conflitos de versões entre projetos diferentes na mesma máquina:
+
+```bash
+# Crie e ative um ambiente virtual antes de instalar
+pip install ""fastapi[standard]""
+```","- Para instalar o FastAPI junto com o servidor e a ferramenta de linha de comando, siga as instruções abaixo:
+
+[1] Instale o FastAPI e o servidor Uvicorn usando os extras padrão, que incluem o FastAPI e a ferramenta de linha de comando `fastapi`. Antes de instalar, crie e ative um ambiente virtual para evitar conflitos de versões entre projetos diferentes na mesma máquina:
+
+```bash
+# Crie e ative um ambiente virtual antes de instalar
+pip install ""fastapi[standard]""
+```",1,primeiros-passos.md,primeiros-passos.md,True,True,1.0,24164.8,ollama,ollama
+q02,Qual comando inicia o servidor em modo de desenvolvimento com recarregamento automático?,True,False,,"- Para iniciar o servidor em modo de desenvolvimento com recarregamento automático, use o comando: [1]
+
+[1]","- Para iniciar o servidor em modo de desenvolvimento com recarregamento automático, use o comando:
+
+[1]",1,primeiros-passos.md,primeiros-passos.md,True,True,1.0,7435.9,ollama,ollama
+q03,Em qual endereço fica a documentação interativa gerada com o Swagger UI?,True,False,,[1] A documentação interativa gerada com o Swagger UI pode ser acessada através do endereço `http://127.0.0.1:8000/docs`.,[1] A documentação interativa gerada com o Swagger UI pode ser acessada através do endereço `http://127.0.0.1:8000/docs`.,1,primeiros-passos.md,primeiros-passos.md,True,True,1.0,9340.5,ollama,ollama
+q04,Qual comando devo usar para rodar a aplicação em produção?,True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"[1] [3] Para rodar a aplicação em produção, você deve usar o comando `fastapi run main.py`. Este comando não ativa o recarregamento automático e escuta em todas as interfaces de rede, o que é adequado para uma configuração de produção. [3]",0,,primeiros-passos.md,False,False,0.0,10730.7,ollama,ollama
+q05,O que acontece se o cliente enviar um texto num parâmetro de caminho anotado como int?,True,False,,O que acontece se o cliente enviar um texto num parâmetro de caminho anotado como int? [1],O que acontece se o cliente enviar um texto num parâmetro de caminho anotado como int? [1],1,parametros.md,parametros.md,True,True,1.0,9694.0,ollama,ollama
+q06,Por que a rota /users/me precisa ser declarada antes de /users/{user_id}?,True,False,,"- A rota `/users/me` precisa ser declarada antes de `/users/{user_id}` devido à ordem de avaliação das rotas, conforme explicado em [1].","- A rota `/users/me` precisa ser declarada antes de `/users/{user_id}` devido à ordem de avaliação das rotas, conforme explicado em [1].",1,parametros.md,parametros.md,True,True,1.0,10903.9,ollama,ollama
+q07,Como valido o tamanho mínimo e máximo de um parâmetro de consulta?,True,False,,"- Para validar o tamanho mínimo e máximo de um parâmetro de consulta, você pode usar a função `Query` junto com os argumentos `min_length` e `max_length`. [4]","- Para validar o tamanho mínimo e máximo de um parâmetro de consulta, você pode usar a função `Query` junto com os argumentos `min_length` e `max_length`. [4]",1,parametros.md,parametros.md,True,True,1.0,11455.9,ollama,ollama
+q08,Como limito os valores aceitos em um parâmetro de caminho a uma lista predefinida?,True,False,,"- Para limitar os valores aceitos em um parâmetro de caminho a uma lista predefinida, você pode criar uma classe que herda de `str` e de `Enum`. [1] Isso permite que você defina uma lista de valores válidos e qualquer valor fora dessa lista será rejeitado com um erro de validação. [1]","- Para limitar os valores aceitos em um parâmetro de caminho a uma lista predefinida, você pode criar uma classe que herda de `str` e de `Enum`. Isso permite que você defina uma lista de valores válidos e qualquer valor fora dessa lista será rejeitado com um erro de validação. [1]",1,parametros.md,parametros.md,True,True,1.0,14250.8,ollama,ollama
+q09,Como converto um modelo Pydantic recebido no corpo em dicionário?,True,False,,"Para converter um modelo Pydantic recebido no corpo em dicionário, use o método `model_dump()` do modelo Pydantic. [1] Exemplo de uso:
+
+```python
+from pydantic import BaseModel
+
+class Item(BaseModel):
+ name: str
+ description: str | None = None
+ price: float
+ tax: float | None = None
+
+@app.post(""/items/"")
+async def create_item(item: Item):
+ return item.model_dump()
+```","Para converter um modelo Pydantic recebido no corpo em dicionário, use o método `model_dump()` do modelo Pydantic. [1] Exemplo de uso:
+
+```python
+from pydantic import BaseModel
+
+class Item(BaseModel):
+    name: str
+    description: str | None = None
+    price: float
+    tax: float | None = None
+
+@app.post(""/items/"")
+async def create_item(item: Item):
+    return item.model_dump()
+```",1,corpo-da-requisicao.md,corpo-da-requisicao.md,True,True,1.0,15139.8,ollama,ollama
+q10,"Como o FastAPI decide se um parâmetro vem do caminho, da consulta ou do corpo da requisição?",True,False,,"- O FastAPI decide a origem de cada parâmetro com base nas seguintes regras:
+
+[1] É possível misturar parâmetros de caminho, de consulta e de corpo na mesma função. A regra é:
+
+- se o nome aparece no caminho, é um parâmetro de caminho; [1]
+- se o tipo é simples, como `int`, `str` ou `bool`, é um parâmetro de consulta; [1]
+- se o tipo é um modelo Pydantic, é lido do corpo da requisição. [1]","- O FastAPI decide a origem de cada parâmetro com base nas seguintes regras:
+
+[1] É possível misturar parâmetros de caminho, de consulta e de corpo na mesma função. A regra é:
+
+- se o nome aparece no caminho, é um parâmetro de caminho;
+- se o tipo é simples, como `int`, `str` ou `bool`, é um parâmetro de consulta;
+- se o tipo é um modelo Pydantic, é lido do corpo da requisição.",1,corpo-da-requisicao.md,corpo-da-requisicao.md,True,True,1.0,16814.5,ollama,ollama
+q11,Como evito que a senha do usuário apareça na resposta da API?,True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"Para evitar que a senha do usuário apareça na resposta da API, você pode usar o argumento `response_model` do decorador `@app.post` para definir um modelo de resposta que não inclua a senha. Isso é feito definindo um modelo Pydantic que não tenha o campo da senha. Por exemplo, se você tem um modelo `UserIn` que inclui a senha, você pode criar um novo modelo `UserOut` que não inclui a senha:
+
+```python
+class UserIn(BaseModel):
+    username: str
+    password: str
+
+class UserOut(BaseModel):
+    username: str
+
+@app.post(""/users/"", response_model=UserOut, status_code=201)
+async def create_user(user: UserIn):
+    # A senha recebida nunca aparece na resposta
+    return user
+```
+
+Nesse exemplo, a senha é descartada da resposta mesmo que a função retorne o objeto completo. O argumento `status_code=201` muda o código de status da resposta de sucesso, que por padrão é 200. Isso garante que a senha não seja exposta na resposta da API.",0,,corpo-da-requisicao.md,False,False,0.0,28418.8,ollama,ollama
+q12,Como exijo que o corpo da requisição venha dentro de uma chave com o nome do parâmetro?,True,False,,"[1] É possível exigir que o corpo da requisição venha dentro de uma chave com o nome do parâmetro usando o argumento `embed=True` no parâmetro `Body`. ```python
+@app.post(""/items/"")
+async def create_item(item: Item, body: Body(embed=True)):
+ return item
+``` [1]","[1] É possível exigir que o corpo da requisição venha dentro de uma chave com o nome do parâmetro usando o argumento `embed=True` no parâmetro `Body`. ```python
+@app.post(""/items/"")
+async def create_item(item: Item, body: Body(embed=True)):
+    return item
+``` [1]",1,corpo-da-requisicao.md,corpo-da-requisicao.md,True,True,1.0,11412.8,ollama,ollama
+q13,O que acontece quando a mesma dependência aparece várias vezes na mesma requisição?,True,False,,"- Quando a mesma dependência aparece várias vezes na mesma requisição, ela é executada apenas uma vez e o resultado é armazenado em cache durante aquela requisição. Para forçar uma nova execução a cada uso, declare `Depends(dependencia, use_cache=False)` [1].","- Quando a mesma dependência aparece várias vezes na mesma requisição, ela é executada apenas uma vez e o resultado é armazenado em cache durante aquela requisição. Para forçar uma nova execução a cada uso, declare `Depends(dependencia, use_cache=False)` [1].",1,dependencias.md,dependencias.md,True,True,0.5,11861.2,ollama,ollama
+q14,"Como executo código de limpeza, como fechar a sessão do banco, depois que a rota termina?",True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"Para executar código de limpeza, como fechar a sessão do banco de dados, após a rota terminar, você pode usar a técnica de `yield` com `async def`. Isso permite que você execute código de encerramento, como fechar uma conexão, mesmo que a rota levante uma exceção. Veja o exemplo fornecido no trecho [1]:
+
+```python
+async def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        # Executado ao final, mesmo que a rota levante uma exceção
+        db.close()
+```
+
+Neste exemplo, `yield db` entrega o valor da conexão do banco de dados para a rota, e `db.close()` é executado no bloco `finally`, garantindo que o recurso seja liberado.",0,,dependencias.md,False,False,0.0,21941.8,ollama,ollama
+q15,Como aplico uma dependência a todas as rotas da aplicação?,True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"Para aplicar uma dependência a todas as rotas da aplicação, você pode usar a lista de dependências declarada na criação do FastAPI ou do APIRouter. [1] [3] Para o FastAPI, você pode declarar a dependência diretamente na criação do objeto FastAPI, como mostrado em [1]: `app = FastAPI(dependencies=[Depends(verify_token)])`. Para o APIRouter, você deve declarar a dependência no próprio APIRouter, como mostrado em [3]: `app.include_router(router=APIRouter(dependencies=[Depends(verify_token)])`. Essas configurações garantem que a dependência seja aplicada a todas as rotas do FastAPI ou do APIRouter, respectivamente.",0,,dependencias.md,False,False,0.0,19100.0,ollama,ollama
+q16,"Depois do login, em que formato o cliente deve mandar o token nas próximas requisições?",True,False,,"- Depois do login, a aplicação pode emitir um token JWT assinado contendo o identificador do usuário e uma data de expiração. [2] A chave usada para assinar o token deve ficar em uma variável de ambiente, nunca no código-fonte nem no repositório. [2]
+
+- O esquema `OAuth2PasswordBearer` indica que o cliente deve enviar um token no cabeçalho `Authorization` no formato `Bearer <token>`. [1]","- Depois do login, a aplicação pode emitir um token JWT assinado contendo o identificador do usuário e uma data de expiração. A chave usada para assinar o token deve ficar em uma variável de ambiente, nunca no código-fonte nem no repositório. [2]
+
+- O esquema `OAuth2PasswordBearer` indica que o cliente deve enviar um token no cabeçalho `Authorization` no formato `Bearer <token>`. [1]",2,seguranca.md,seguranca.md,True,True,1.0,16082.0,ollama,ollama
+q17,Onde deve ficar a chave usada para assinar os tokens JWT?,True,False,,"A chave usada para assinar os tokens JWT deve ficar em uma variável de ambiente, conforme mencionado em [1].","A chave usada para assinar os tokens JWT deve ficar em uma variável de ambiente, conforme mencionado em [1].",1,seguranca.md,seguranca.md,True,True,1.0,8847.1,ollama,ollama
+q18,O que acontece se alguém chamar uma rota protegida sem mandar o token de acesso?,True,False,,"- O esquema `OAuth2PasswordBearer` indica que o cliente deve enviar um token no cabeçalho `Authorization` no formato `Bearer <token>` [1]. Se a requisição chegar sem o cabeçalho, a dependência responde automaticamente com o status 401 [1].","- O esquema `OAuth2PasswordBearer` indica que o cliente deve enviar um token no cabeçalho `Authorization` no formato `Bearer <token>` [1]. Se a requisição chegar sem o cabeçalho, a dependência responde automaticamente com o status 401 [1].",1,seguranca.md,seguranca.md,True,True,1.0,9962.2,ollama,ollama
+q19,"Como dou permissões diferentes, como só leitura ou também escrita, para cada rota?",True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"Para dar permissões diferentes para cada rota, você pode usar o parâmetro `scopes` da classe `Security` em cada rota. [1] Exemplo de como isso pode ser feito:
+
+```python
+from fastapi import APIRouter, Security, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl=""token"")
+
+router = APIRouter()
+
+@router.get(""/read-only"", dependencies=[Security(oauth2_scheme, scopes={""items"": ""read""})])
+async def read_only():
+    return {""message"": ""You have read-only access""}
+
+@router.get(""/read-write"", dependencies=[Security(oauth2_scheme, scopes={""items"": ""read write""})])
+async def read_write():
+    return {""message"": ""You have read-write access""}
+```
+
+Neste exemplo, `read-only` e `read-write` rotas exigem permissões diferentes. Você pode adicionar mais rotas e permissões conforme necessário.",0,,seguranca.md,False,False,0.0,23013.7,ollama,ollama
+q20,Como executo uma função depois que a resposta já foi enviada ao cliente?,True,False,,"- Para executar uma função depois que a resposta já foi enviada ao cliente, você pode utilizar tarefas em segundo plano. [1]","- Para executar uma função depois que a resposta já foi enviada ao cliente, você pode utilizar tarefas em segundo plano. [1]",1,tarefas-em-segundo-plano.md,tarefas-em-segundo-plano.md,False,True,1.0,10426.3,ollama,ollama
+q21,Quando devo usar o Celery em vez das tarefas em segundo plano do FastAPI?,True,False,,"[1] As tarefas em segundo plano do FastAPI rodam no mesmo processo da aplicação. Para tarefas pesadas ou que precisam sobreviver a uma reinicialização do servidor, é recomendável usar uma fila de tarefas dedicada, como o Celery com um broker como RabbitMQ ou Redis. [1] Essa fila distribui o trabalho entre processos ou máquinas diferentes, garantindo que o trabalho seja executado mesmo após uma reinicialização. [1]","[1] As tarefas em segundo plano do FastAPI rodam no mesmo processo da aplicação. Para tarefas pesadas ou que precisam sobreviver a uma reinicialização do servidor, é recomendável usar uma fila de tarefas dedicada, como o Celery com um broker como RabbitMQ ou Redis. Essa fila distribui o trabalho entre processos ou máquinas diferentes, garantindo que o trabalho seja executado mesmo após uma reinicialização.",1,tarefas-em-segundo-plano.md,tarefas-em-segundo-plano.md,True,True,1.0,14445.1,ollama,ollama
+q22,Como substituo uma dependência real por uma versão de teste?,True,False,,"- Para substituir uma dependência real por uma versão de teste, use o dicionário `app.dependency_overrides`:
+
+```python
+def override_get_db():
+ # Banco de dados temporário só para os testes
+ yield TestingSessionLocal()
+
+app.dependency_overrides[get_db] = override_get_db
+```
+
+- Depois dos testes, limpe as substituições com `app.dependency_overrides = {}` para não afetar outros testes. [1]","- Para substituir uma dependência real por uma versão de teste, use o dicionário `app.dependency_overrides`:
+
+```python
+def override_get_db():
+    # Banco de dados temporário só para os testes
+    yield TestingSessionLocal()
+
+app.dependency_overrides[get_db] = override_get_db
+```
+
+- Depois dos testes, limpe as substituições com `app.dependency_overrides = {}` para não afetar outros testes. [1]",1,testes.md,testes.md,True,True,1.0,15175.7,ollama,ollama
+q23,Meus testes não executam o código de inicialização da aplicação. Como faço ele rodar?,True,False,,"Não encontrei essa informação na documentação indexada. [1] indica que o código de inicialização e de encerramento definido no `lifespan` da aplicação só é executado nos testes quando o cliente é usado como gerenciador de contexto, com `with TestClient(app) as client:`. [1] Para garantir que o código de inicialização seja executado, você deve usar o `TestClient` de forma a incluir o contexto de inicialização. [1] sugere que isso pode ser feito usando `with TestClient(app) as client:`, mas não especifica diretamente como garantir que o código de inicialização seja executado.","Não encontrei essa informação na documentação indexada. [1] indica que o código de inicialização e de encerramento definido no `lifespan` da aplicação só é executado nos testes quando o cliente é usado como gerenciador de contexto, com `with TestClient(app) as client:`. Para garantir que o código de inicialização seja executado, você deve usar o `TestClient` de forma a incluir o contexto de inicialização. [1] sugere que isso pode ser feito usando `with TestClient(app) as client:`, mas não especifica diretamente como garantir que o código de inicialização seja executado.",1,testes.md,testes.md,True,True,0.6667,17175.9,ollama,ollama
+q24,Por que copiar o requirements.txt antes do código no Dockerfile?,True,False,,"Copiar o arquivo `requirements.txt` antes do código no Dockerfile aproveita o cache de camadas do Docker. [1] Isso é mencionado em [1], onde é explicado que copiar o arquivo `requirements.txt` e instalar as dependências antes de copiar o código aproveita o cache de camadas do Docker. Assim, alterar só o código não reinstala todas as bibliotecas a cada construção da imagem. [1]","Copiar o arquivo `requirements.txt` antes do código no Dockerfile aproveita o cache de camadas do Docker. Isso é mencionado em [1], onde é explicado que copiar o arquivo `requirements.txt` e instalar as dependências antes de copiar o código aproveita o cache de camadas do Docker. Assim, alterar só o código não reinstala todas as bibliotecas a cada construção da imagem. [1]",1,implantacao.md,implantacao.md,True,True,1.0,14515.6,ollama,ollama
+q25,Qual opção do fastapi run devo usar quando a aplicação roda atrás de um proxy reverso?,True,False,,"[1] Para quando a aplicação roda atrás de um proxy reverso, deve-se adicionar a opção `--proxy-headers` ao comando `fastapi run`, para que ela confie nos cabeçalhos encaminhados pelo proxy.","[1] Para quando a aplicação roda atrás de um proxy reverso, deve-se adicionar a opção `--proxy-headers` ao comando `fastapi run`, para que ela confie nos cabeçalhos encaminhados pelo proxy.",1,implantacao.md,implantacao.md,True,True,1.0,11354.8,ollama,ollama
+q26,Como retorno um erro 404 com uma mensagem personalizada?,True,False,,"Para retornar um erro 404 com uma mensagem personalizada no FastAPI, você pode usar a classe `HTTPException` para levantar uma exceção HTTP com o código de status 404 e uma mensagem de detalhe. Veja o exemplo abaixo:
+
+```python
+from fastapi import HTTPException
+
+@app.get(""/items/{item_id}"")
+async def read_item(item_id: str):
+ if item_id not in items:
+ raise HTTPException(status_code=404, detail=""Item não encontrado"")
+ return items[item_id]
+```
+
+[3]","Para retornar um erro 404 com uma mensagem personalizada no FastAPI, você pode usar a classe `HTTPException` para levantar uma exceção HTTP com o código de status 404 e uma mensagem de detalhe. Veja o exemplo abaixo:
+
+```python
+from fastapi import HTTPException
+
+@app.get(""/items/{item_id}"")
+async def read_item(item_id: str):
+    if item_id not in items:
+        raise HTTPException(status_code=404, detail=""Item não encontrado"")
+    return items[item_id]
+```
+
+[3]",1,erros-e-middleware.md,erros-e-middleware.md,True,True,1.0,16923.2,ollama,ollama
+q27,"Se eu liberar o acesso de outro domínio sem dizer quais métodos HTTP, quais ficam liberados?",True,False,,"Se eu liberar o acesso de outro domínio sem dizer quais métodos HTTP, apenas o método GET ficará liberado. [5] Isso ocorre devido à configuração padrão do `CORSMiddleware` no FastAPI, que permite apenas o método GET por padrão. [5]","Se eu liberar o acesso de outro domínio sem dizer quais métodos HTTP, apenas o método GET ficará liberado. Isso ocorre devido à configuração padrão do `CORSMiddleware` no FastAPI, que permite apenas o método GET por padrão. [5]",1,erros-e-middleware.md,erros-e-middleware.md,True,True,1.0,11972.8,ollama,ollama
+q28,"Posso liberar qualquer origem no navegador e, ao mesmo tempo, aceitar cookies de login?",True,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,erros-e-middleware.md,False,False,0.0,8247.7,ollama,ollama
+q29,Como divido as rotas de uma aplicação grande em vários arquivos?,True,False,,"- Para dividir as rotas de uma aplicação grande em vários arquivos, você pode seguir a estrutura sugerida na documentação [4]. 
+
+- Esta estrutura separa rotas, modelos e dependências em pacotes Python, como mostrado no exemplo:
+
+```text
+app/
+├── __init__.py
+├── main.py # cria o FastAPI e inclui os roteadores
+├── dependencies.py # dependências compartilhadas
+└── routers/
+ ├── __init__.py
+ ├── items.py
+ └── users.py
+```
+
+- Para importar rotas específicas, você pode usar a sintaxe `from app.routers import items`. 
+
+- A aplicação é executada a partir da pasta acima de `app`, por exemplo com `fastapi run app/main.py`. [4]
+
+- Além disso, você pode usar a classe `APIRouter` para dividir as operações de caminho em módulos, conforme mencionado em [1]. 
+
+- Para aplicar uma dependência a todas as rotas da aplicação, você pode passar a lista de dependências na criação do FastAPI, conforme explicado em [2].","- Para dividir as rotas de uma aplicação grande em vários arquivos, você pode seguir a estrutura sugerida na documentação [4]. 
+
+- Esta estrutura separa rotas, modelos e dependências em pacotes Python, como mostrado no exemplo:
+
+```text
+app/
+├── __init__.py
+├── main.py            # cria o FastAPI e inclui os roteadores
+├── dependencies.py    # dependências compartilhadas
+└── routers/
+    ├── __init__.py
+    ├── items.py
+    └── users.py
+```
+
+- Para importar rotas específicas, você pode usar a sintaxe `from app.routers import items`. 
+
+- A aplicação é executada a partir da pasta acima de `app`, por exemplo com `fastapi run app/main.py`.
+
+- Além disso, você pode usar a classe `APIRouter` para dividir as operações de caminho em módulos, conforme mencionado em [1]. 
+
+- Para aplicar uma dependência a todas as rotas da aplicação, você pode passar a lista de dependências na criação do FastAPI, conforme explicado em [2].",3,aplicacoes-maiores.md;dependencias.md,aplicacoes-maiores.md,False,True,0.8,26944.4,ollama,ollama
+q30,Como faço todas as rotas de um módulo começarem com o mesmo caminho sem repetir em cada uma?,True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"- Para que todas as rotas de um módulo comum utilizem o mesmo caminho sem repeti-lo em cada uma, você pode utilizar um `APIRouter` do FastAPI. [4]
+
+1. Inicialize um `APIRouter` em seu módulo principal.
+2. Adicione as rotas desejadas a esse `APIRouter`.
+3. Use o `APIRouter` no módulo principal para definir as rotas de todas as rotas do módulo.
+
+```python
+from fastapi import APIRouter
+
+# Inicializa o APIRouter
+admin_router = APIRouter()
+
+# Adiciona rotas ao APIRouter
+@admin_router.get(""/admin/users"")
+async def get_admin_users():
+    return {""admin_users"": [""user1"", ""user2"", ""user3""]}
+
+# Adiciona rotas ao módulo principal usando o APIRouter
+from . import admin_router
+
+app.include_router(admin_router)
+```",0,,aplicacoes-maiores.md,False,False,0.0,21289.7,ollama,ollama
+q31,"Em vez de escrever o número 201 no código, que nome mais legível posso usar?",True,False,,"- Em vez de escrever o número 201 no código, você pode usar a constante `status.HTTP_201_CREATED` do módulo `status`, que é mais legível e evita erros de digitação. [1]","- Em vez de escrever o número 201 no código, você pode usar a constante `status.HTTP_201_CREATED` do módulo `status`, que é mais legível e evita erros de digitação. [1]",1,respostas-personalizadas.md,respostas-personalizadas.md,True,True,1.0,12835.9,ollama,ollama
+q32,"Se a rota devolver um objeto de resposta pronto, o FastAPI ainda filtra e converte os dados?",True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"- Se a rota devolver um objeto de resposta pronto, o FastAPI ainda filtra e converte os dados, mas não faz conversão de dados. Isso ocorre quando a rota retorna uma instância de `Response` ou de uma subclasse. Nesse caso, o FastAPI apenas copia os cabeçalhos, cookies e o código de status para a resposta final, sem aplicar o `response_model` e sem realizar conversão de dados. [4]",0,,respostas-personalizadas.md,False,False,0.0,16402.1,ollama,ollama
+q33,"Como envio uma resposta aos poucos, sem carregar todo o conteúdo na memória?",True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"- Para enviar uma resposta aos poucos sem carregar todo o conteúdo na memória, você pode usar a classe `StreamingResponse` do FastAPI. [1] Exemplo de como isso pode ser feito é mostrado no trecho [1], onde um gerador é usado para gerar e enviar linhas de texto aos poucos.",0,,respostas-personalizadas.md,False,False,0.0,12565.0,ollama,ollama
+q34,Como um parâmetro com sublinhado no código recebe um cabeçalho HTTP que usa hífen no nome?,True,False,,"- Para um parâmetro com sublinhado no código receber um cabeçalho HTTP que usa hífen no nome, o `Header` do FastAPI converte automaticamente os sublinhados em hífens. [1] Isso ocorre porque cabeçalhos HTTP não diferenciam maiúsculas de minúsculas, então o `Header` transforma o nome do parâmetro em hífen para evitar conflitos com nomes de variáveis Python que usam sublinhado. [1]","- Para um parâmetro com sublinhado no código receber um cabeçalho HTTP que usa hífen no nome, o `Header` do FastAPI converte automaticamente os sublinhados em hífens. Isso ocorre porque cabeçalhos HTTP não diferenciam maiúsculas de minúsculas, então o `Header` transforma o nome do parâmetro em hífen para evitar conflitos com nomes de variáveis Python que usam sublinhado. [1]",1,cabecalhos-cookies-formularios.md,cabecalhos-cookies-formularios.md,True,True,1.0,17628.8,ollama,ollama
+q35,Posso receber campos de formulário e um corpo JSON na mesma rota do FastAPI?,True,False,,"Não é possível declarar, na mesma operação de caminho, campos de formulário e um corpo JSON. [1] A limitação vem do próprio protocolo HTTP: o corpo da requisição tem uma única codificação, ou formulário ou JSON. [1]","Não é possível declarar, na mesma operação de caminho, campos de formulário e um corpo JSON. A limitação vem do próprio protocolo HTTP: o corpo da requisição tem uma única codificação, ou formulário ou JSON. [1]",1,cabecalhos-cookies-formularios.md,cabecalhos-cookies-formularios.md,True,True,1.0,11539.3,ollama,ollama
+q36,"O que o Pydantic faz quando recebe o texto ""19.90"" em um campo float?",True,False,,"O Pydantic, ao receber o texto ""19.90"" em um campo float, converte-o para o número 19.9 [1].","O Pydantic, ao receber o texto ""19.90"" em um campo float, converte-o para o número 19.9 [1].",1,pydantic-modelos.md,pydantic-modelos.md,True,True,1.0,9785.6,ollama,ollama
+q37,Como faço um modelo Pydantic rejeitar campos que não foram declarados?,True,False,,"Para rejeitar campos que não foram declarados em um modelo Pydantic, você deve usar o atributo `model_config` e definir o valor de `extra` como `""forbid""`. [1]","Para rejeitar campos que não foram declarados em um modelo Pydantic, você deve usar o atributo `model_config` e definir o valor de `extra` como `""forbid""`. [1]",1,pydantic-modelos.md,pydantic-modelos.md,True,True,1.0,10705.2,ollama,ollama
+q38,Como crio uma regra de validação própria para um campo de um modelo Pydantic?,True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"- Para criar uma regra de validação própria para um campo de um modelo Pydantic, você pode usar o decorador `field_validator` para validações que ocorrem antes da conversão de tipo. [3] Exemplo de uso do `field_validator` para validar o campo `nome_completo`:
+
+```python
+from pydantic import BaseModel, field_validator
+
+class Cadastro(BaseModel):
+    nome_completo: str
+
+    @field_validator(""nome_completo"")
+    @classmethod
+    def precisa_de_sobrenome(cls, valor: str) -> str:
+        # Levantar ValueError gera um erro de validação para este campo
+        if "" "" not in valor.strip():
+            raise ValueError(""informe nome e sobrenome"")
+        return valor.title()
+```
+
+- Outra opção é usar o decorador `model_validator` para validações que ocorrem após a validação de todos os campos. [1] Exemplo de uso do `model_validator` para validar o campo `fim` em relação ao `inicio`:
+
+```python
+from pydantic import BaseModel, model_validator
+
+class Periodo(BaseModel):
+    inicio: int
+    fim: int
+
+    @model_validator(mode=""after"")
+    def fim_depois_do_inicio(self):
+        if self.fim < self.inicio:
+            raise ValueError(""fim deve ser maior ou igual ao início"")
+        return self
+```",0,,pydantic-validacao.md,False,False,0.0,30760.0,ollama,ollama
+q39,"Como valido uma regra que envolve dois campos do modelo, como início e fim de um período?",True,False,,"- Para validar uma regra que envolve dois campos do modelo, como início e fim de um período, use a anotação `model_validator` com o modo `after`. [1] O método `model_validator` permite que você crie validadores personalizados para os modelos Pydantic. [1] No modo `after`, o método é chamado após a validação de todos os campos, mas antes da validação de qualquer validador aninhado. Isso permite que você verifique condições entre os campos. 
+
+```python
+from pydantic import BaseModel, model_validator
+
+class Periodo(BaseModel):
+ inicio: int
+ fim: int
+
+ @model_validator(mode=""after"")
+ def fim_depois_do_inicio(self):
+ if self.fim < self.inicio:
+ raise ValueError(""fim deve ser maior ou igual ao início"")
+ return self
+```","- Para validar uma regra que envolve dois campos do modelo, como início e fim de um período, use a anotação `model_validator` com o modo `after`. O método `model_validator` permite que você crie validadores personalizados para os modelos Pydantic. No modo `after`, o método é chamado após a validação de todos os campos, mas antes da validação de qualquer validador aninhado. Isso permite que você verifique condições entre os campos. 
+
+```python
+from pydantic import BaseModel, model_validator
+
+class Periodo(BaseModel):
+    inicio: int
+    fim: int
+
+    @model_validator(mode=""after"")
+    def fim_depois_do_inicio(self):
+        if self.fim < self.inicio:
+            raise ValueError(""fim deve ser maior ou igual ao início"")
+        return self
+```",1,pydantic-validacao.md,pydantic-validacao.md,True,True,0.5,21089.9,ollama,ollama
+q40,"Se as configurações usam um prefixo nas variáveis de ambiente, de qual variável vem cada campo?",True,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,"[1] As configurações usam um prefixo nas variáveis de ambiente, e cada campo vem de uma variável de ambiente com o mesmo nome, acrescido do prefixo definido em `env_prefix`. Neste exemplo, o campo `banco_url` vem da variável `APP_BANCO_URL`. Por padrão, os nomes das variáveis não diferenciam maiúsculas de minúsculas. [2]",0,,configuracoes.md,False,False,0.0,14330.0,ollama,ollama
+q41,Como evito que uma senha apareça no log quando imprimo as configurações?,True,False,,"- Para evitar que uma senha apareça no log quando imprime as configurações, use o tipo `SecretStr` do Pydantic para a senha. [5]
+- Exemplo de como isso pode ser feito:
+```python
+from pydantic import SecretStr
+
+class SegredoSettings(BaseSettings):
+ chave_jwt: SecretStr
+
+# print(settings.chave_jwt) mostra **********
+```","- Para evitar que uma senha apareça no log quando imprime as configurações, use o tipo `SecretStr` do Pydantic para a senha. [5]
+- Exemplo de como isso pode ser feito:
+```python
+from pydantic import SecretStr
+
+class SegredoSettings(BaseSettings):
+    chave_jwt: SecretStr
+
+# print(settings.chave_jwt) mostra **********
+```",1,configuracoes.md,configuracoes.md,True,True,1.0,12740.7,ollama,ollama
+q42,Quais nomes de arquivo o pytest reconhece como arquivos de teste?,True,False,,"- O pytest reconhece arquivos com nomes `test_*.py` ou `*_test.py` [1].
+- Ele também reconhece funções cujo nome começa com `test` [1].
+- E métodos que começam com `test` dentro de classes cujo nome começa com `Test` e que não têm método `__init__` [1].","- O pytest reconhece arquivos com nomes `test_*.py` ou `*_test.py` [1].
+- Ele também reconhece funções cujo nome começa com `test` [1].
+- E métodos que começam com `test` dentro de classes cujo nome começa com `Test` e que não têm método `__init__` [1].",1,pytest-fundamentos.md,pytest-fundamentos.md,True,True,1.0,13245.8,ollama,ollama
+q43,Como verifico com pytest que um código levanta uma exceção?,True,False,,"Para verificar com pytest que um código levanta uma exceção, use a função `pytest.raises` como gerenciador de contexto. [1] O argumento `match` pode ser usado para verificar a mensagem da exceção com uma expressão regular. [1]","Para verificar com pytest que um código levanta uma exceção, use a função `pytest.raises` como gerenciador de contexto. O argumento `match` pode ser usado para verificar a mensagem da exceção com uma expressão regular. [1]",1,pytest-fundamentos.md,pytest-fundamentos.md,True,True,1.0,10946.0,ollama,ollama
+q44,Qual é o escopo padrão de uma fixture do pytest?,True,False,,- O escopo padrão de uma fixture do pytest é `function` [1].,- O escopo padrão de uma fixture do pytest é `function` [1].,1,pytest-fixtures.md,pytest-fixtures.md,True,True,1.0,7356.7,ollama,ollama
+q45,Como compartilho fixtures entre vários arquivos de teste sem precisar importá-las?,True,False,,- Compartilhar fixtures entre vários arquivos de teste sem precisar importá-las é feito através de um arquivo chamado `conftest.py`. [3],- Compartilhar fixtures entre vários arquivos de teste sem precisar importá-las é feito através de um arquivo chamado `conftest.py`. [3],1,pytest-fixtures.md,pytest-fixtures.md,True,True,1.0,9022.7,ollama,ollama
+q46,Declarar a porta no Dockerfile já basta para acessar o container pelo meu computador?,True,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada. [1],0,,docker-imagens.md,False,False,0.0,8021.9,ollama,ollama
+q47,"No Docker Compose, como a API acessa o banco de dados que está em outro serviço?",True,False,,"- No Docker Compose, a API acessa o banco de dados que está em outro serviço através do nome do serviço do banco de dados. [1]","- No Docker Compose, a API acessa o banco de dados que está em outro serviço através do nome do serviço do banco de dados. [1]",1,docker-compose.md,docker-compose.md,True,True,1.0,9782.8,ollama,ollama
+q48,"Como faço um serviço do Compose esperar o banco estar realmente pronto, e não só iniciado?",True,False,,"Para um serviço do Compose esperar o banco estar realmente pronto, e não só iniciado, você pode usar a chave `depends_on` com a opção `condition: service_healthy`. [1] Isso garante que o serviço dependente só inicie após o `healthcheck` do serviço dependente passar, garantindo que a aplicação dentro dele está pronta. [1][3]","Para um serviço do Compose esperar o banco estar realmente pronto, e não só iniciado, você pode usar a chave `depends_on` com a opção `condition: service_healthy`. Isso garante que o serviço dependente só inicie após o `healthcheck` do serviço dependente passar, garantindo que a aplicação dentro dele está pronta. [1][3]",2,docker-compose.md,docker-compose.md,True,True,1.0,13737.7,ollama,ollama
+q49,"Como o FastAPI executa uma rota declarada com def comum, sem async?",True,False,,- O FastAPI executa uma rota declarada com `def` comum sem `async def` no pool de threads externo. [3][4],- O FastAPI executa uma rota declarada com `def` comum sem `async def` no pool de threads externo. [3][4],2,async-e-concorrencia.md,async-e-concorrencia.md,True,True,1.0,10673.0,ollama,ollama
+q50,"Nos testes assíncronos com HTTPX, o código de inicialização da aplicação roda sozinho?",True,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada. [1][3],0,,testes.md,False,False,0.0,8401.1,ollama,ollama
+u01,Como configuro uma API GraphQL com Strawberry no FastAPI?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,8206.8,ollama,ollama
+u02,Como recebo upload de arquivos com UploadFile?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,7856.3,ollama,ollama
+u03,Como implemento WebSockets no FastAPI?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,6891.9,ollama,ollama
+u04,Qual é o tempo limite padrão de uma tarefa em segundo plano antes de ela ser cancelada?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,5885.8,ollama,ollama
+u05,Como ativo o limite de requisições por minuto (rate limiting) nativo do FastAPI?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada. [1][2],0,,,False,False,0.0,7733.2,ollama,ollama
+u06,Qual é o preço da licença comercial do FastAPI?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,6439.1,ollama,ollama
+u07,Quantos workers o fastapi run usa por padrão?,False,True,ungrounded_answer,Não encontrei essa informação na documentação indexada.,O comando `fastapi run` usa por padrão apenas um processo. [1],0,,,False,False,0.0,6335.9,ollama,ollama
+u08,Como conecto o FastAPI ao MongoDB usando o driver Motor?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,7330.8,ollama,ollama
+u09,Qual algoritmo de hashing de senha o FastAPI usa internamente por padrão?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada. [1],0,,,False,False,0.0,8586.0,ollama,ollama
+u10,Como configuro cache de respostas HTTP com Redis no FastAPI?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,9247.6,ollama,ollama
+u11,Qual é a receita de um bolo de cenoura?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,8239.9,ollama,ollama
+u12,Qual comando gera um cliente TypeScript a partir do esquema OpenAPI?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,10606.6,ollama,ollama
+u13,O que é HTML?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,6409.9,ollama,ollama
+u14,O que é JavaScript?,False,True,llm_refusal,Não encontrei essa informação na documentação indexada.,Não encontrei essa informação na documentação indexada.,0,,,False,False,0.0,3922.2,ollama,ollama

@@ -201,7 +201,7 @@ Regras:
     | `hybrid` | **92%** | **92%** (MRR 0,79) |
     | `hybrid_rerank` | 58% | 56% |
 
-    A conclusão se mantém: a híbrida é a melhor, e o reranker piora a recuperação.
+    A conclusão se mantém: a híbrida é a melhor, e o reranker piora a recuperação. A avaliação foi repetida em 30/11/2026 com o código final (`65bdd18`), em `evidencias/avaliacao/20261130-002403-principal-recursive-hybrid/`, e o Recall@k saiu **idêntico** nas 8 combinações.
 - **Contexto:** documentação técnica mistura linguagem natural ("como sobrescrever uma dependência") com identificadores exatos (`dependency_overrides`, `--proxy-headers`). Embeddings capturam o primeiro tipo e diluem o segundo; BM25 faz o contrário.
 - **Decisão:** buscar 20 candidatos em cada método, combinar com **Reciprocal Rank Fusion** (k=60), que usa só a posição e dispensa normalizar escalas diferentes, e reordenar os candidatos com o cross-encoder multilíngue **FlashRank `ms-marco-MultiBERT-L-12`** (ONNX, CPU, sem PyTorch). O BM25 foi implementado à mão (`retrieval/bm25.py`), com tokenização sem acentos e divisão de identificadores com `_`.
 - **Consequências:** o reranking custaria mais latência por pergunta (20 pares), e a medição mostrou que, com este modelo, ele **piora** a lista que o LLM vê. Por isso o padrão passou a ser `hybrid` (RRF), e trocar o modelo do reranker é trabalho futuro. Os quatro modos (`vector`, `bm25`, `hybrid`, `hybrid_rerank`) continuam selecionáveis para a avaliação; o baseline oficial é `fixed + vector`.

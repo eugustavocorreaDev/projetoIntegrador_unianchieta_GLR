@@ -37,7 +37,7 @@ Ou fora do Docker, com o `.venv` ativo e Ollama e Qdrant acessíveis:
 python -m eval.run_eval --reindex --generate
 ```
 
-No caminho Windows, sem Docker, use um índice próprio, para não disputar a trava do `.qdrant_local/` com a API. Foi assim que a avaliação oficial de 15/11/2026 foi gerada:
+No caminho Windows, sem Docker, use um índice próprio, para não disputar a trava do `.qdrant_local/` com a API. Foi assim que as avaliações oficiais de 15/11/2026 e de 30/11/2026 foram geradas:
 
 ```powershell
 $env:QDRANT_MODE="local"; $env:QDRANT_PATH=".cache/qdrant_eval"; $env:LLM_MODE="ollama"; $env:EMBED_MODE="ollama"
@@ -84,6 +84,6 @@ A avaliação também calcula, no **conjunto de desenvolvimento** e com o modo d
 4. Os casos em `hallucination_candidates` e as perguntas com `relevant_rank` vazio entram na análise de erros (`evidencias/falhas/`).
 5. Uma regra da verificação de citações só muda se a mudança for calibrada no conjunto de desenvolvimento e testada contra respostas forjadas (`evidencias/avaliacao/calibracao-verificacao-dev/`). Foi assim que a regra de cobertura foi avaliada e mantida em 15/11/2026.
 
-## Resultado oficial (15/11/2026)
+## Resultado oficial (30/11/2026)
 
-Os números estão no [checklist, seção 3](checklist-enunciado.md#3-resultados-oficiais-15112026), e as saídas brutas em `evidencias/avaliacao/`.
+Os números estão no [checklist, seção 3](checklist-enunciado.md#3-resultados-oficiais-de-30112026), e as saídas brutas em `evidencias/avaliacao/`. A avaliação foi **reexecutada em 30/11** porque a verificação de citações mudou depois da de 15/11, e o resultado oficial precisa corresponder ao código entregue. A geração varia entre execuções (a recuperação não), por isso `evidencias/avaliacao/isolamento-modelo-verificacao/` separa o efeito do código do efeito do modelo.
