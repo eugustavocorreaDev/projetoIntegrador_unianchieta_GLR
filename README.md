@@ -162,7 +162,7 @@ A interface tem três abas:
    docker compose up --build
    ```
 
-3. Aguarde. Na primeira vez, leva de 5 a 15 minutos: baixa os modelos (~2,3 GB) e indexa a documentação sozinho. Depois, abra:
+3. Aguarde. Na primeira vez, leva de 5 a 15 minutos (medido: 5 min 43 s com internet rápida): baixa os modelos (~2,3 GB) e indexa a documentação sozinho. Nas seguintes, leva cerca de 20 s. Se o Ollama do Windows já usa a porta 11434, defina `$env:OLLAMA_PORT="11435"` antes. Depois, abra:
    - interface: <http://localhost:8501>
    - API (OpenAPI): <http://localhost:8000/docs>
 
@@ -223,8 +223,8 @@ eval/                 métricas, script de avaliação, dataset e resultados
 data/                 base de conhecimento (raw_docs) e documentação externa (external, fora do Git)
 scripts/              instalar.ps1 (instalação assistida), run_local.ps1 (caminho Windows),
                       verificar_dependencias.py e download da documentação oficial do FastAPI
-evidencias/           vídeo, CI, avaliação, logs, prints, falhas e índice
-docs/                 documentação técnica e trabalho de pesquisa em PDF
+evidencias/           vídeo (roteiro), CI, avaliação, logs, prints, falhas, prova do Docker e índice
+docs/                 documentação técnica e trabalho de pesquisa (pesquisa-abnt/)
 .claude/agents/       subagentes: arquiteto-revisor e auditor-rag-enunciado
 ```
 
@@ -278,7 +278,8 @@ A base de `data/raw_docs/` é texto original do projeto (MIT). Fichas de dados e
 - [Documentação técnica](docs/README.md): arquitetura, instalação, API, dados e modelos, avaliação, testes, segurança e manual.
 - [Checklist de conformidade com o enunciado](docs/checklist-enunciado.md): o que está atendido, parcial e pendente, e como conferir cada item.
 - [Índice de evidências](evidencias/README.md)
-- Trabalho de pesquisa (ABNT): `docs/pesquisa-abnt.pdf`
+- Trabalho de pesquisa (ABNT): rascunho em [`docs/pesquisa-abnt/`](docs/pesquisa-abnt/README.md) (fonte HTML e PDF gerado), **pendente de conferência humana**; a versão final vai para `docs/pesquisa-abnt.pdf`.
+- [Prova do `docker compose up --build`](evidencias/docker/README.md): subida do zero em 5 min 43 s e fluxo principal validado no Docker.
 
 ## Licença
 

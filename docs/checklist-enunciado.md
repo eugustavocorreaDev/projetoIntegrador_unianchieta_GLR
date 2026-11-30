@@ -2,7 +2,7 @@
 
 Este documento confronta cada exigência de `Projetos-IA-Programacao-Enunciados.md` com o que o repositório entrega e diz **como conferir** cada item. A auditoria automática equivalente é o subagente `.claude/agents/auditor-rag-enunciado.md`.
 
-Situação em **30/11/2026**, depois da reexecução da avaliação oficial no código final (`65bdd18`), com o Ollama real.
+Situação em **30/11/2026**, depois da reexecução da avaliação oficial no código final (`65bdd18`), com o Ollama real, e da execução do `docker compose up --build` de ponta a ponta (`evidencias/docker/`).
 
 | Legenda | Significado |
 | --- | --- |
@@ -24,9 +24,10 @@ As decisões de escopo foram validadas com o professor: a base própria de 20 do
 | P5 | Alta | Logs de uma execução completa | ✅ | `evidencias/logs/execucao-completa.jsonl` (128 perguntas) |
 | P6 | Alta | Bug da verificação que descartava respostas "explicação + código" | ✅ | Caso de falha 5, testes de regressão em `test_grounding.py` |
 | P7 | Média | Interface em estilo chat, com responsividade | ✅ | Aba Perguntar; `tests/test_ui.py` (17 testes) |
-| P8 | Média | Leitura de prints também no caminho Docker | 🟡 | `docker-compose.yml` (Ollama 0.12.6, `PULL_VISION_MODEL`); falta executar o compose |
+| P8 | Média | Leitura de prints também no caminho Docker | ✅ | Executado em 30/11: sem erro 503, `image_text` com `python-multipart`; a resposta final é a recusa do caso 2 (`evidencias/docker/ask-print.json`) |
 | P9 | Média | Calibração da verificação no conjunto de desenvolvimento | ✅ | `evidencias/avaliacao/calibracao-verificacao-dev/` |
-| P10 | — | Vídeo, capturas, tag `v1.0`, PDF ABNT, commits de todos | ⏳ | Fora do código; ver seção 4 |
+| P9b | Crítica | `docker compose up --build` do zero e fluxo principal no Docker | ✅ | `evidencias/docker/`: 5 min 43 s na 1ª subida, 20 s com cache; `/health`, `/ask` (resposta e recusa) e Recall@5 de 0,92 no container |
+| P10 | — | Vídeo, capturas, tag `v1.0`, PDF ABNT, commits de todos | 🟡 | Capturas feitas (8, em `evidencias/prints/`). Roteiro do vídeo pronto (`evidencias/video/ROTEIRO.md`), **gravação pendente**. PDF ABNT em **rascunho** (`docs/pesquisa-abnt/`), **pendente de conferência humana**. Tag `v1.0` e commits de todos pendentes; ver seção 5 |
 
 ## 2. Tema 4: exigências específicas
 
@@ -82,6 +83,7 @@ Intervalo de confiança de 95% (Wilson) do Recall@5: híbrida [0,81; 0,97]; base
 
 **Leitura honesta:**
 - **Reprodutibilidade:** a recuperação é determinística e saiu idêntica. A geração não: 31 das 64 respostas brutas mudaram entre as rodadas (temperatura 0 e semente fixa). O Ollama atualizou de 0.40.16 para 0.40.18 no intervalo; a causa não foi confirmada.
+- **Docker:** a recuperação foi reproduzida dentro do container em 30/11 (`recursive + hybrid`, Recall@5 = 0,92, posições idênticas no top-5, `evidencias/docker/`). A geração oficial **não** foi repetida no Docker, que usa o Ollama 0.12.6.
 - **A verificação atual é estável:** com as respostas das duas rodadas, ela chega às mesmas 37 respondidas de 50. Com a verificação antiga, o resultado variou de 31 para 36.
 - **Padrão × baseline:** a direção é a mesma em todas as métricas, mas com 50 perguntas os intervalos de confiança se sobrepõem. Não afirmamos diferença estatisticamente comprovada.
 - **Recusas 100%:** a pergunta u07 motivou a regra de termos críticos, então a recusa dela não é uma estimativa independente. As outras 13 já eram recusadas pela verificação antiga.
@@ -96,26 +98,27 @@ Intervalo de confiança de 95% (Wilson) do Recall@5: híbrida [0,81; 0,97]; base
 | 1 | Problema, arquitetura e planejamento (10) | ✅ | README com problema e métricas; `docs/arquitetura.md` com diagramas, camadas e 3 ADRs (a ADR 002 foi revisada com dados) | — |
 | 2 | Funcionamento do MVP e desafio do tema (20) | 🟡 | Fluxo de ponta a ponta com o Ollama real, avaliação oficial, auditoria ao vivo da interface | Vídeo |
 | 3 | Avaliação experimental (20) | ✅ | Conjunto de teste congelado e separado do de calibração, baseline, 2 estratégias × 4 modos, análise de erros, reexecução no código final e isolamento do efeito do modelo | — |
-| 4 | Qualidade de engenharia (15) | 🟡 | 207 testes, 94% de cobertura, CI verde nos 6 pushes (inclusive o build das imagens), teste de carga da API, erros tratados, sem segredos, custo zero | Executar `docker compose up` de ponta a ponta |
+| 4 | Qualidade de engenharia (15) | ✅ | 207 testes, 94% de cobertura, CI verde nos 6 pushes (inclusive o build das imagens), teste de carga da API, erros tratados, sem segredos, custo zero, `docker compose up --build` executado do zero (`evidencias/docker/`) | CI verde na tag `v1.0` (evidência 2) |
 | 5 | Uso crítico da IA (10) | 🟡 | `PROMPTS.md` com 9 interações, erros da IA, correções medidas e descartes | Chegar a 10 ou mais |
-| 6 | Documentação ABNT e técnica, e demonstração (15) | 🟡 | `docs/` completo e instalação assistida | PDF ABNT e vídeo |
-| 7 | Contribuição individual e defesa oral (10) | ⏳ | Papéis no README | Commits e PRs de todos os integrantes |
+| 6 | Documentação ABNT e técnica, e demonstração (15) | 🟡 | `docs/` completo e instalação assistida; rascunho do trabalho ABNT em `docs/pesquisa-abnt/` (31 páginas, 19 textuais) e roteiro do vídeo | Conferência humana do PDF (campos em aberto e todas as referências) e gravação do vídeo |
+| 7 | Contribuição individual e defesa oral (10) | ⏳ | Papéis no README | Commits e PRs de todos os integrantes: em 30/11, o histórico tem commits de dois dos três integrantes |
 
 ## 5. Evidências obrigatórias (`evidencias/`)
 
 | # | Evidência | Situação |
 | --- | --- | --- |
-| 1 | Vídeo de 3 a 5 min, do `docker compose up` ao fluxo principal | ⏳ |
-| 2 | CI verde na tag `v1.0` | 🟡 A CI está verde no `main`; falta a tag |
+| 1 | Vídeo de 3 a 5 min, do `docker compose up` ao fluxo principal | ⏳ **Pendente, exige gravação humana.** O roteiro está pronto em `evidencias/video/ROTEIRO.md`, com os tempos medidos no Docker |
+| 2 | CI verde na tag `v1.0` | 🟡 A CI está verde no `main` e roda também em tags `v*`; falta criar a tag |
 | 3 | Resultados da avaliação | ✅ |
 | 4 | Logs de uma execução completa | ✅ |
-| 5 | Capturas de tela (5 ou mais, com uma falha tratada) | ⏳ |
+| 5 | Capturas de tela (5 ou mais, com uma falha tratada) | ✅ 8 capturas em `evidencias/prints/` (01 a 06, 08 e 09), com a falha tratada na 06. A 07 (modo demonstração) não foi gerada |
 | 6 | Casos de falha (3 ou mais) | ✅ (6 casos) |
-| 7 | Histórico do Git com commits de todos e PRs revisados | ⏳ |
+| 7 | Histórico do Git com commits de todos e PRs revisados | ⏳ Em 30/11, há commits de dois dos três integrantes |
+| — | Prova do `docker compose up --build` (extra, não exigida) | ✅ `evidencias/docker/` |
 
 ## 6. Como validar você mesmo
 
-1. **Subir o sistema:** `powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1`. No final, ele valida o sistema com duas perguntas.
+1. **Subir o sistema:** `powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1` (caminho Windows; no final, ele valida o sistema com duas perguntas) ou `docker compose up --build` (caminho Docker; se o Ollama do Windows ocupar a porta 11434, defina `$env:OLLAMA_PORT="11435"` antes). A prova da execução no Docker está em `evidencias/docker/`.
 2. **Aba Documentos:** os 20 arquivos e os chunks de cada um.
 3. **Aba Perguntar:**
    - "Como compartilho fixtures entre arquivos de teste?" precisa citar `pytest-fixtures.md`;
