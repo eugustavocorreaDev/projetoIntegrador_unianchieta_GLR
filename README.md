@@ -267,7 +267,7 @@ O uso de IA está registrado interação por interação em [PROMPTS.md](PROMPTS
 
 | Ferramenta | Uso | Plano / custo |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Estrutura inicial, MVP, testes, documentação e os subagentes (`.claude/agents/`) | _Informe o plano usado e como ele atende à regra de custo zero_ |
+| Claude Code (Anthropic) | Estrutura inicial, MVP, testes, documentação e os subagentes (`.claude/agents/`) | Plano básico do Claude Code. O uso é só no desenvolvimento: o produto entregue não depende da ferramenta e roda a custo zero, só com modelos abertos locais e sem chave de API |
 
 Os subagentes `arquiteto-revisor` (arquitetura e código) e `auditor-rag-enunciado` (conformidade com o enunciado e a rubrica) **apoiam** a revisão, mas não substituem a revisão cruzada humana.
 

@@ -47,11 +47,10 @@ Conferido no PDF gerado: 31 páginas; do 1 INTRODUÇÃO ao 6 CONCLUSÃO são **1
 
 ## O que falta (campos visíveis em amarelo no PDF)
 
-**Preenchidos em 01/12/2026:** cidade (Franco da Rocha) e professor (Alessandro Silva Ferreira), informados pelo grupo; o curso (Análise e Desenvolvimento de Sistemas) foi **deduzido do código da disciplina e precisa ser confirmado**; o Apêndice A.5 traz só o que o histórico do Git mostra (não há commits da Larissa; se ela contribuiu de outra forma, o texto deve ser ajustado). O que continua em amarelo:
+**Preenchidos em 01/12/2026:** cidade (Franco da Rocha) e professor (Alessandro Silva Ferreira), informados pelo grupo; o curso (Análise e Desenvolvimento de Sistemas), confirmado pelo grupo; o plano do Claude Code ("plano básico", informado pelo grupo, sem mais detalhes); o Apêndice A.5 traz só o que o histórico do Git mostra (não há commits da Larissa; se ela contribuiu de outra forma, o texto deve ser ajustado). O que continua em amarelo:
 
 | Campo | Onde | Quem decide |
 | --- | --- | --- |
-| `[PREENCHER: plano do Claude Code usado e como ele atende à regra de custo zero]` | Apêndice A.1 (o README do projeto também deixa isso em aberto) | grupo |
 | `[CONFERIR EDIÇÃO VIGENTE]` (3 vezes) | Referências: NBR 6023, 10520 e 14724 (e a citação no capítulo 3.1) | grupo |
 | Nota "RASCUNHO PENDENTE DE CONFERÊNCIA HUMANA" | capa | remover antes de entregar |
 | Nome completo da instituição | capa e folha de rosto estão com "UNIANCHIETA" | grupo, se a instituição exigir outro formato |
