@@ -340,3 +340,26 @@ def test_answer_lists_and_bold_are_rendered(fake_api):
     assert "<ul><li><b>Passo um</b>: faça X" in page
     assert "<ol><li>Primeiro" in page
     assert "<p>Resumo direto" in page
+
+
+def test_code_block_with_blank_line_stays_inside_one_html_block(fake_api):
+    # O Streamlit interpreta o HTML como Markdown, e uma linha em branco encerra o bloco HTML.
+    # Se o <pre> tiver uma linha em branco, o resto do código sai do cartão e perde a formatação
+    # (visto na resposta sobre dependency_overrides).
+    fake_api["answer"] = {
+        **_answer(False),
+        "answer": "Use assim [1]:\n\n```python\na = 1\n\nb = 2\n```\n\nDepois limpe [1].",
+    }
+    at = _ask("Como faço X?")
+    card = next(m.value for m in at.markdown if "<pre>" in m.value)
+    assert "\n" not in card
+    assert "<pre>a = 1&#10;&#10;b = 2&#10;</pre>" in card
+
+
+def test_source_excerpt_with_blank_line_stays_inside_one_html_block(fake_api):
+    chunk = {**CHUNK, "text": "Primeiro parágrafo.\n\n# Título dentro do trecho\n\n- item"}
+    fake_api["answer"] = {**_answer(False), "retrieved": [chunk]}
+    at = _ask("Como faço X?")
+    excerpts = [m.value for m in at.markdown if 'class="rag-excerpt"' in m.value]
+    assert excerpts and all("\n" not in e for e in excerpts)
+    assert "Primeiro parágrafo.&#10;&#10;# Título dentro do trecho" in excerpts[0]
