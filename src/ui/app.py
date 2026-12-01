@@ -151,13 +151,24 @@ def _render_prose(text: str) -> str:
     return "".join(out)
 
 
+def _block_text(text: str) -> str:
+    """Escapa um texto de várias linhas para dentro de um bloco HTML.
+
+    O Streamlit passa o HTML pelo Markdown, e uma linha em branco encerra o bloco HTML: o resto
+    do texto sairia do cartão e seria reinterpretado (um "#" viraria título, um "-" viraria
+    lista). As quebras de linha viram a entidade &#10;, que o navegador mostra como quebra de
+    linha dentro de um <pre> ou de um elemento com white-space: pre-wrap.
+    """
+    return html.escape(text.replace("\r\n", "\n")).replace("\n", "&#10;")
+
+
 def render_answer_html(text: str) -> str:
     """Formata a resposta (do LLM ou do mock) com segurança: todo texto é escapado."""
     parts = re.split(r"```(?:[\w-]+)?\n(.*?)```", text, flags=re.S)
     rendered = []
     for i, part in enumerate(parts):
         if i % 2:  # bloco de código: preserva as quebras de linha
-            rendered.append(f"<pre>{html.escape(part)}</pre>")
+            rendered.append(f"<pre>{_block_text(part)}</pre>")
         else:
             rendered.append(_render_prose(part))
     return "".join(rendered)
@@ -204,7 +215,7 @@ def render_source(title: str, item: dict, expanded: bool = False) -> None:
             meta
             + bar
             + chips(extra)
-            + f'<div class="rag-excerpt">{html.escape(item["text"])}</div>',
+            + f'<div class="rag-excerpt">{_block_text(item["text"])}</div>',
             unsafe_allow_html=True,
         )
 
@@ -551,7 +562,7 @@ with tab_docs:
                             f"{chunk['chars']} caracteres"
                         ):
                             st.markdown(
-                                f'<div class="rag-excerpt">{html.escape(chunk["text"])}</div>',
+                                f'<div class="rag-excerpt">{_block_text(chunk["text"])}</div>',
                                 unsafe_allow_html=True,
                             )
                 else:
