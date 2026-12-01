@@ -1,0 +1,195 @@
+﻿<#
+.SYNOPSIS
+    Sobe o projeto pelo Docker (caminho oficial) com um comando e valida que está funcionando.
+
+.DESCRIPTION
+    Resolve sozinho os dois problemas que mais travam o "docker compose up --build" no Windows:
+      1. Docker Desktop fechado ("failed to connect to the docker API ... dockerDesktopLinuxEngine"):
+         o script abre o Docker Desktop e espera o motor ligar.
+      2. Ollama do Windows usando a porta 11434: o script remapeia a porta do Ollama do compose
+         para 11435 (variável OLLAMA_PORT) só para esta execução.
+
+    Depois sobe os serviços e valida de ponta a ponta:
+      - a API responde em /health com os índices carregados;
+      - uma pergunta coberta pela documentação é respondida com citação;
+      - uma pergunta fora dela é recusada;
+      - a interface responde.
+
+    Nunca usa "down -v": os modelos baixados (~2,3 GB) ficam guardados entre as execuções.
+    Na primeira vez, baixa imagens e modelos (5 a 15 minutos; as próximas levam cerca de 20 s).
+
+.PARAMETER Parar
+    Para os serviços (docker compose down, sem -v). O Docker Desktop continua aberto.
+
+.PARAMETER ComPrint
+    Baixa também o modelo de visão (qwen2.5vl:3b, ~3,2 GB), para perguntas com print.
+
+.PARAMETER SemNavegador
+    Não abre a interface no navegador no final.
+
+.PARAMETER EsperaMinutos
+    Tempo máximo de espera pela API na primeira subida. Padrão: 30.
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1 -Parar
+#>
+[CmdletBinding()]
+param(
+    [switch]$Parar,
+    [switch]$ComPrint,
+    [switch]$SemNavegador,
+    [int]$EsperaMinutos = 30
+)
+
+$ErrorActionPreference = "Continue"
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $Root
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+
+function Write-Step([string]$Message) { Write-Host "==> $Message" -ForegroundColor Cyan }
+function Stop-WithError([string]$Message) { Write-Host "ERRO: $Message" -ForegroundColor Red; exit 1 }
+
+function Test-DockerEngine {
+    docker info 2>$null | Out-Null
+    return ($LASTEXITCODE -eq 0)
+}
+
+function Get-PortOwner([int]$Port) {
+    $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $conn) { return $null }
+    $proc = Get-Process -Id $conn.OwningProcess -ErrorAction SilentlyContinue
+    if ($proc) { return $proc.ProcessName }
+    return "desconhecido"
+}
+
+# --- 1. Docker instalado e motor ligado --------------------------------------------------
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    Stop-WithError "O comando 'docker' não existe. Instale o Docker Desktop: powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1 -ComDocker (depois reinicie o Windows)."
+}
+
+if (-not (Test-DockerEngine)) {
+    $desktop = @(
+        (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"),
+        (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $desktop) {
+        Stop-WithError "O motor do Docker está parado e não achei o Docker Desktop para abri-lo. Abra-o pelo menu Iniciar e rode este script de novo."
+    }
+    Write-Step "O motor do Docker está parado (erro 'failed to connect to the docker API'). Abrindo o Docker Desktop..."
+    Start-Process -FilePath $desktop
+    Write-Host "  Aguardando o motor ligar (até 4 minutos; na primeira vez o Docker Desktop pode pedir para aceitar os termos)..." -ForegroundColor DarkGray
+    $deadline = (Get-Date).AddMinutes(4)
+    while (-not (Test-DockerEngine) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 3 }
+    if (-not (Test-DockerEngine)) {
+        Stop-WithError "O Docker Desktop não ficou pronto em 4 minutos. Olhe a janela dele (pode estar pedindo para aceitar os termos ou atualizar o WSL), espere aparecer 'Engine running' e rode este script de novo."
+    }
+}
+Write-Step "Docker pronto: motor $((docker info --format '{{.ServerVersion}}' 2>$null))"
+
+# --- Parar ----------------------------------------------------------------------------------
+if ($Parar) {
+    Write-Step "Parando os serviços (docker compose down, sem apagar os modelos)"
+    docker compose down
+    exit $LASTEXITCODE
+}
+
+# --- 2. Portas ------------------------------------------------------------------------------
+$running = @(docker compose ps -q 2>$null | Where-Object { $_ })
+if ($running.Count -gt 0) {
+    Write-Step "Os serviços já estão de pé ($($running.Count) containers); só vou conferir."
+} else {
+    foreach ($port in 8000, 8501, 6333) {
+        $owner = Get-PortOwner $port
+        if ($owner) {
+            Stop-WithError "A porta $port já está em uso por '$owner'. Se for o caminho Windows (run_local.ps1), pare a interface com Ctrl+C e feche a janela 'RAG API'; os dois caminhos usam as mesmas portas."
+        }
+    }
+}
+
+if (-not $env:OLLAMA_PORT) {
+    $owner = Get-PortOwner 11434
+    if ($owner -and $owner -notmatch "docker|wsl|vpnkit") {
+        $env:OLLAMA_PORT = "11435"
+        Write-Step "O Ollama do Windows ('$owner') usa a porta 11434; o Ollama do Docker vai usar a 11435 nesta execução."
+    }
+}
+if ($ComPrint) { $env:PULL_VISION_MODEL = "true"; Write-Step "Modelo de visão incluído (+3,2 GB na primeira vez)." }
+
+# --- 3. Subir ---------------------------------------------------------------------------------
+Write-Step "Subindo os serviços (docker compose up --build -d). Na primeira vez baixa imagens e modelos: 5 a 15 minutos."
+$t0 = Get-Date
+docker compose up --build -d
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Veja o que falhou: docker compose ps -a   e   docker compose logs --tail 50 <serviço>" -ForegroundColor Yellow
+    Stop-WithError "O docker compose up falhou."
+}
+
+# --- 4. Esperar a API -------------------------------------------------------------------------
+Write-Step "Esperando a API ficar pronta (até $EsperaMinutos minutos)"
+$health = $null
+$deadline = (Get-Date).AddMinutes($EsperaMinutos)
+while (-not $health -and (Get-Date) -lt $deadline) {
+    try {
+        $h = Invoke-RestMethod "http://localhost:8000/health" -TimeoutSec 5
+        if ($h.status -eq "ok") { $health = $h }
+    } catch { $health = $null }
+    if (-not $health) { Start-Sleep -Seconds 5 }
+}
+if (-not $health) {
+    Write-Host "Veja o que está acontecendo: docker compose ps -a   e   docker compose logs --tail 50 api ingest ollama-pull" -ForegroundColor Yellow
+    Stop-WithError "A API não ficou pronta em $EsperaMinutos minutos."
+}
+$minutes = [math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
+$collections = ($health.collections.PSObject.Properties | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ", "
+Write-Step "API pronta em $minutes min: llm_mode=$($health.llm_mode), qdrant_mode=$($health.qdrant_mode), chunks: $collections"
+
+# --- 5. Validar de ponta a ponta -------------------------------------------------------------
+Write-Step "Validação: uma pergunta coberta pela documentação e uma fora dela (pode levar 1 minuto)"
+$checks = @(
+    [pscustomobject]@{ Question = "Como compartilho fixtures entre vários arquivos de teste?"; Refuse = $false },
+    [pscustomobject]@{ Question = "O que é HTML?"; Refuse = $true }
+)
+$failed = 0
+foreach ($check in $checks) {
+    $body = [Text.Encoding]::UTF8.GetBytes((@{ question = $check.Question } | ConvertTo-Json))
+    try {
+        $r = Invoke-RestMethod "http://localhost:8000/ask" -Method Post -ContentType "application/json; charset=utf-8" -Body $body -TimeoutSec 300
+    } catch {
+        $failed++
+        Write-Host "  [FALHA] '$($check.Question)': $($_.Exception.Message)" -ForegroundColor Red
+        continue
+    }
+    $sources = ($r.citations | ForEach-Object { $_.source } | Select-Object -Unique) -join ", "
+    if ($check.Refuse -and $r.refused) {
+        Write-Host "  [OK] '$($check.Question)': recusou, como esperado ($($r.refusal_reason))" -ForegroundColor Green
+    } elseif (-not $check.Refuse -and -not $r.refused -and $sources) {
+        Write-Host "  [OK] '$($check.Question)': respondeu citando $sources ($([math]::Round($r.latency_ms / 1000, 1)) s)" -ForegroundColor Green
+    } else {
+        $failed++
+        $expected = if ($check.Refuse) { "recusar" } else { "responder com citação" }
+        Write-Host "  [FALHA] '$($check.Question)': deveria $expected (refused=$($r.refused), motivo=$($r.refusal_reason))" -ForegroundColor Red
+    }
+}
+try {
+    $ui = Invoke-WebRequest "http://localhost:8501/_stcore/health" -UseBasicParsing -TimeoutSec 10
+    if ($ui.Content.Trim() -eq "ok") { Write-Host "  [OK] interface respondendo em http://localhost:8501" -ForegroundColor Green }
+    else { $failed++; Write-Host "  [FALHA] a interface respondeu '$($ui.Content.Trim())'" -ForegroundColor Red }
+} catch {
+    $failed++
+    Write-Host "  [FALHA] a interface não respondeu em http://localhost:8501: $($_.Exception.Message)" -ForegroundColor Red
+}
+
+if ($failed -gt 0) {
+    Write-Host "Veja: docker compose logs --tail 50 api frontend" -ForegroundColor Yellow
+    Stop-WithError "$failed verificação(ões) falharam."
+}
+
+Write-Host ""
+Write-Step "Tudo funcionando pelo Docker."
+Write-Host "  Interface: http://localhost:8501"
+Write-Host "  API:       http://localhost:8000/docs"
+Write-Host "  Para parar: powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1 -Parar   (nunca use 'down -v': apagaria os modelos)"
+if (-not $SemNavegador) { Start-Process "http://localhost:8501" }

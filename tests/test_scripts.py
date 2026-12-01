@@ -80,6 +80,26 @@ def test_powershell_functions_are_not_glued_to_arguments(script):
         assert not re.search(rf"{re.escape(name)}[\"'$]", source), name
 
 
+def test_docker_script_never_deletes_volumes():
+    # "down -v" apagaria os modelos baixados (~2,3 GB); o script só pode parar os serviços
+    source = (ROOT / "scripts" / "docker_up.ps1").read_text(encoding="utf-8-sig")
+    # Só contam as linhas que executam o comando; a ajuda e as mensagens de aviso falam em "-v"
+    down_lines = [
+        line for line in source.splitlines() if line.strip().startswith("docker compose down")
+    ]
+    assert down_lines
+    assert not any(re.search(r"\s(-v|--volumes)\b", line) for line in down_lines)
+    assert "system prune" not in source
+
+
+def test_docker_script_handles_the_two_known_failures():
+    source = (ROOT / "scripts" / "docker_up.ps1").read_text(encoding="utf-8-sig")
+    assert "Docker Desktop.exe" in source  # abre o Docker Desktop quando o motor está parado
+    assert 'OLLAMA_PORT = "11435"' in source  # Ollama do Windows ocupando a 11434
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "scripts\\docker_up.ps1" in readme and "failed to connect to the docker API" in readme
+
+
 def test_installer_is_wired_to_docs_and_checker():
     installer = (ROOT / "scripts" / "instalar.ps1").read_text(encoding="utf-8-sig")
     assert "verificar_dependencias.py" in installer

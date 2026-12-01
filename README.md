@@ -67,7 +67,7 @@ Diagramas completos, camadas, contratos e decisões de arquitetura (ADRs) estão
 | Você quer... | Caminho | Comando |
 | --- | --- | --- |
 | Desenvolver e testar no Windows (dia a dia do grupo) | **Windows** | `scripts\instalar.ps1` uma vez, depois `scripts\run_local.ps1` |
-| Rodar como o professor vai rodar, gravar o vídeo da entrega ou usar Linux/macOS | **Docker** | `docker compose up --build` |
+| Rodar como o professor vai rodar, gravar o vídeo da entrega ou usar Linux/macOS | **Docker** | `scripts\docker_up.ps1` (Windows) ou `docker compose up --build` |
 
 Os dois usam o mesmo código, a mesma documentação indexada e os mesmos modelos de IA, servidos pelo Ollama. Muda só o lugar onde as peças rodam: direto no Windows ou dentro de containers. Nenhum dos dois usa chave de API ou serviço pago.
 
@@ -155,18 +155,32 @@ A interface tem três abas:
 
 ### Caminho Docker: um comando, qualquer sistema
 
-1. Instale e abra o [Docker Desktop](https://www.docker.com/products/docker-desktop/), gratuito para estudantes. No Windows, também dá para usar `scripts\instalar.ps1 -ComDocker`. Depois de instalar, reinicie o computador e espere o Docker Desktop mostrar "Engine running".
-2. Na pasta do projeto, rode:
+**No Windows (recomendado):** um único comando abre o Docker Desktop se ele estiver fechado, resolve o conflito de porta com o Ollama do Windows, sobe tudo e **valida no final**:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1
+```
+
+Ao terminar, ele mostra `Tudo funcionando pelo Docker` e abre a interface em <http://localhost:8501> (API em <http://localhost:8000/docs>). A validação faz uma pergunta coberta pela documentação, uma fora dela e confere a interface.
+
+- **Primeira vez:** de 5 a 15 minutos (medido: 5 min 43 s com internet rápida), porque baixa os modelos (~2,3 GB). **Nas seguintes:** cerca de 20 s.
+- **Para parar:** `powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1 -Parar`. Os modelos ficam guardados.
+- **Ainda não tem o Docker Desktop?** Rode `scripts\instalar.ps1 -ComDocker` e reinicie o Windows.
+- **Perguntas com print** (opcional, +3,2 GB): acrescente `-ComPrint`.
+
+**Em Linux/macOS, ou se preferir o comando direto:**
+
+1. **Abra o Docker Desktop e espere aparecer "Engine running".** Com ele fechado, o comando falha com `failed to connect to the docker API`.
+2. Se o Ollama já estiver instalado e aberto na máquina (ele ocupa a porta 11434), defina antes `OLLAMA_PORT=11435`: no PowerShell, `$env:OLLAMA_PORT="11435"`; no Linux/macOS, `export OLLAMA_PORT=11435`.
+3. Na pasta do projeto, rode:
 
    ```bash
    docker compose up --build
    ```
 
-3. Aguarde. Na primeira vez, leva de 5 a 15 minutos (medido: 5 min 43 s com internet rápida): baixa os modelos (~2,3 GB) e indexa a documentação sozinho. Nas seguintes, leva cerca de 20 s. Se o Ollama do Windows já usa a porta 11434, defina `$env:OLLAMA_PORT="11435"` antes. Depois, abra:
-   - interface: <http://localhost:8501>
-   - API (OpenAPI): <http://localhost:8000/docs>
+4. Aguarde (mesmos tempos acima) e abra a interface em <http://localhost:8501>.
 
-Neste caminho não é preciso instalar Python nem Ollama: tudo roda em containers. Para parar, use `Ctrl+C` ou `docker compose down`.
+Neste caminho não é preciso instalar Python nem Ollama: tudo roda em containers. Para parar: `Ctrl+C` e `docker compose down`. **Nunca use `down -v`**: ele apaga os modelos baixados.
 
 Detalhes, GPU e solução de problemas: **[docs/instalacao.md](docs/instalacao.md)**.
 
@@ -222,6 +236,7 @@ tests/                testes unitários e de integração (sem modelos, com dubl
 eval/                 métricas, script de avaliação, dataset e resultados
 data/                 base de conhecimento (raw_docs) e documentação externa (external, fora do Git)
 scripts/              instalar.ps1 (instalação assistida), run_local.ps1 (caminho Windows),
+                      docker_up.ps1 (caminho Docker com validação),
                       verificar_dependencias.py e download da documentação oficial do FastAPI
 evidencias/           vídeo (roteiro), CI, avaliação, logs, prints, falhas, prova do Docker e índice
 docs/                 documentação técnica e trabalho de pesquisa (pesquisa-abnt/)

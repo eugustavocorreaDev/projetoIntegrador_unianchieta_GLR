@@ -132,9 +132,22 @@ Sem o Ollama, troque a quarta linha por `$env:QDRANT_MODE="local"; $env:LLM_MODE
 
 ### Passo a passo
 
-```bash
+```powershell
 git clone https://github.com/eugustavocorreaDev/projetoIntegrador_unianchieta_GLR.git
 cd projetoIntegrador_unianchieta_GLR
+```
+
+**No Windows**, um comando cuida de tudo (abre o Docker Desktop se estiver fechado, remapeia a porta do Ollama se o do Windows estiver aberto, sobe os serviços e valida o fluxo principal):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1
+```
+
+Opções: `-Parar` (docker compose down, sem apagar os modelos), `-ComPrint` (baixa também o modelo de visão) e `-SemNavegador`. Testado em 30/11/2026 partindo do pior caso (Docker Desktop fechado e Ollama do Windows ocupando a porta 11434): abriu o Docker, remapeou a porta, subiu e validou as duas perguntas e a interface.
+
+**Em Linux/macOS**, ou com o comando direto, abra antes o Docker Desktop (espere "Engine running"); se o Ollama do host estiver aberto, defina `OLLAMA_PORT=11435`; depois:
+
+```bash
 docker compose up --build
 ```
 
@@ -234,8 +247,8 @@ O primeiro passo para quase todos eles, no Windows, é rodar `scripts\instalar.p
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
 | `docker: CommandNotFoundException` | Docker não instalado | Use o caminho Windows, ou instale o Docker (`scripts\instalar.ps1 -ComDocker`) e reinicie |
-| `docker info` ou `docker compose` falham com o Docker Desktop instalado | O motor está parado | Abra o Docker Desktop e espere "Engine running" (em 30/11 levou menos de 3 minutos) |
-| Erro de porta em uso ao subir o `ollama` | O Ollama do Windows usa a 11434 | Defina `$env:OLLAMA_PORT = "11435"` antes do `docker compose up` (ver "Opções") |
+| `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` (ou `docker info` falha com o Docker Desktop instalado) | O Docker Desktop está fechado: o motor está parado | Rode `scripts\docker_up.ps1`, que o abre e espera ligar; ou abra-o à mão e espere "Engine running" (em 30/11 levou menos de 3 minutos) |
+| Erro de porta em uso ao subir o `ollama` | O Ollama do Windows usa a 11434 | `scripts\docker_up.ps1` já remapeia sozinho. No comando direto, defina `$env:OLLAMA_PORT = "11435"` antes do `docker compose up` (ver "Opções") |
 | O `ingest` aparece como `(health: starting)` e depois `Exited (0)` | Ele usa a imagem da API, cujo healthcheck consulta a porta 8000, que o `ingest` não serve | Normal: o que importa é o código de saída 0 (`docker compose ps -a`) |
 | `running scripts is disabled on this system` | Política de execução do PowerShell | Rode os scripts com `powershell -ExecutionPolicy Bypass -File ...`, como nos exemplos |
 | `ollama: comando não encontrado` logo após instalar | O PowerShell foi aberto antes da instalação | Feche e abra o PowerShell; o `instalar.ps1` já recarrega o PATH sozinho |
