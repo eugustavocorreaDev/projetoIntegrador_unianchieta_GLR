@@ -97,7 +97,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
   <div>
     <p class="rascunho">RASCUNHO PENDENTE DE CONFERÊNCIA HUMANA. Antes de entregar: remova esta nota, preencha os campos em <span class="pendente">[PREENCHER]</span> e confira todas as referências na fonte original.</p>
     <p>&nbsp;</p>
-    <p><span class="pendente">[PREENCHER: cidade]</span><br>2026</p>
+    <p>Franco da Rocha<br>2026</p>
   </div>
 </div></section>
 
@@ -105,10 +105,10 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
   <p>GUSTAVO CORREA LIMA<br>LARISSA PAULA DE ALMEIDA CAMPOS<br>RAFAEL DOURADO COIMBRA</p>
   <p class="titulo" style="font-weight:bold;text-transform:uppercase">RAG de nível de produção para documentação técnica: <span style="font-weight:normal;text-transform:none">avaliação de chunking, busca híbrida e recusa anti-alucinação</span></p>
   <div>
-    <p class="natureza">Trabalho de pesquisa apresentado como requisito de avaliação da disciplina Projeto Integrador (código EAD_PROINT_100.DD-ADS-PI-10-74.2026.74), Tema 4, do curso <span class="pendente">[PREENCHER: nome do curso]</span> da UniAnchieta.</p>
-    <p class="natureza" style="margin-top:12pt">Orientação: <span class="pendente">[PREENCHER: nome do professor/orientador]</span></p>
+    <p class="natureza">Trabalho de pesquisa apresentado como requisito de avaliação da disciplina Projeto Integrador (código EAD_PROINT_100.DD-ADS-PI-10-74.2026.74), Tema 4, do curso Análise e Desenvolvimento de Sistemas da UniAnchieta.</p>
+    <p class="natureza" style="margin-top:12pt">Orientação: Alessandro Silva Ferreira</p>
   </div>
-  <p><span class="pendente">[PREENCHER: cidade]</span><br>2026</p>
+  <p>Franco da Rocha<br>2026</p>
 </div></section>
 
 <section class="pt" id="resumo">
@@ -239,7 +239,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 <p>Um reranker reordena os candidatos de uma primeira busca avaliando cada par pergunta-trecho conjuntamente, em geral com um modelo mais caro. Nogueira e Cho (2019) mostram o uso do BERT como classificador de relevância do par consulta-passagem para reordenar passagens candidatas. O projeto usa o FlashRank com o modelo <code>ms-marco-MultiBERT-L-12</code>, executado em CPU por ONNX. Esse modelo específico não é descrito nas referências deste trabalho; os resultados do capítulo 4 valem para ele, não para o reranking em geral.</p>
 
 <h2 class="s" id="s2-6">2.6 Modelos de geração</h2>
-<p>O Qwen2.5 é uma família de modelos de linguagem descrita no relatório técnico da Qwen Team (QWEN TEAM, 2024). O projeto usa a variante de 3 bilhões de parâmetros (<code>qwen2.5:3b</code>), executada localmente pelo Ollama (OLLAMA, [s.d.]), com temperatura 0 e semente 42 para reduzir a variação entre execuções. O ponto fraco observado nesse modelo foi o seguimento da instrução de citar cada afirmação (seção 4.5).</p>
+<p>O Qwen2.5 é uma família de modelos de linguagem descrita no relatório técnico do Qwen (QWEN et al., 2024). O projeto usa a variante de 3 bilhões de parâmetros (<code>qwen2.5:3b</code>), executada localmente pelo Ollama (OLLAMA, [s.d.]), com temperatura 0 e semente 42 para reduzir a variação entre execuções. O ponto fraco observado nesse modelo foi o seguimento da instrução de citar cada afirmação (seção 4.5).</p>
 
 <h2 class="s" id="s2-7">2.7 Alucinação, fundamentação e intervalo de confiança</h2>
 <p>Neste trabalho, chama-se alucinação a afirmação que a resposta apresenta como baseada na documentação sem que o trecho citado a sustente, e chama-se fundamentada a resposta cujo trecho citado contém o trecho-fonte esperado. São definições operacionais, adotadas para permitir a medição automática: não substituem uma avaliação humana da correção semântica de cada resposta.</p>
@@ -334,7 +334,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 <p>Na recuperação, medem-se o Recall@<i>k</i> (<i>k</i> = 1, 3, 5 e 10), a fração das perguntas com resposta em que algum dos <i>k</i> primeiros trechos contém o trecho-fonte esperado; o MRR, média do inverso da posição do primeiro trecho relevante; e o intervalo de confiança de 95% de Wilson do Recall@5. Na geração, medem-se, sobre as 64 perguntas, as perguntas com resposta que foram respondidas; as respostas fundamentadas (o trecho citado contém o trecho esperado), no total e entre as respondidas; as recusas corretas (perguntas sem resposta que o sistema recusou); as falsas recusas (perguntas com resposta que o sistema recusou); e as candidatas a alucinação (perguntas respondidas que não deveriam ter sido, por não terem resposta ou por citarem uma fonte errada). O baseline é o chunking de tamanho fixo com a busca só vetorial, na recuperação e na geração.</p>
 
 <h2 class="s" id="s3-9">3.9 Ambiente e procedimento</h2>
-<p>A avaliação oficial foi feita em 30 de novembro de 2026 sobre o commit <code>65bdd18</code>, com o Ollama real (<code>nomic-embed-text</code> e <code>qwen2.5:3b</code>), em CPU, no caminho Windows do projeto, com o Qdrant em modo local em disco. Foi rodada uma vez sobre o conjunto de teste, com <code>python -m eval.run_eval --reindex --generate</code> (19 minutos) e, para o baseline, <code>python -m eval.run_eval --generate --strategies fixed --modes vector --gen-strategy fixed --gen-mode vector</code> (17 minutos), com o código congelado. A avaliação de 15 de novembro (commit <code>3207b6b</code>) fica como histórico, porque a verificação mudou depois dela. A reprodução no Docker (seção 4.6) usou o Ollama 0.12.6 do <code>docker-compose.yml</code>. O repositório tem 207 testes automatizados (94% de cobertura) e uma integração contínua com lint, testes e build das imagens; não há chave de API nem <code>.env</code> versionado.</p>
+<p>A avaliação oficial foi feita em 30 de novembro de 2026 sobre o commit <code>65bdd18</code>, com o Ollama real (<code>nomic-embed-text</code> e <code>qwen2.5:3b</code>), em CPU, no caminho Windows do projeto, com o Qdrant em modo local em disco. Foi rodada uma vez sobre o conjunto de teste, com <code>python -m eval.run_eval --reindex --generate</code> (19 minutos) e, para o baseline, <code>python -m eval.run_eval --generate --strategies fixed --modes vector --gen-strategy fixed --gen-mode vector</code> (17 minutos), com o código congelado. A avaliação de 15 de novembro (commit <code>3207b6b</code>) fica como histórico, porque a verificação mudou depois dela. A reprodução no Docker (seção 4.6) usou o Ollama 0.12.6 do <code>docker-compose.yml</code>. O repositório tem 214 testes automatizados (94% de cobertura) e uma integração contínua com lint, testes e build das imagens; não há chave de API nem <code>.env</code> versionado.</p>
 </section>
 
 <section class="cap" id="s4">
@@ -546,8 +546,8 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 <p class="ref">NUSSBAUM, Zach <i>et al</i>. <b>Nomic Embed: Training a Reproducible Long Context Text Embedder</b>. 2024. arXiv:2402.01613.</p>
 <p class="ref">OLLAMA. <b>[Documentação oficial do Ollama]</b>. Disponível em: https://ollama.com. Acesso em: 30 nov. 2026.</p>
 <p class="ref">QDRANT. <b>[Documentação oficial do Qdrant]</b>. Disponível em: https://qdrant.tech/documentation/. Acesso em: 30 nov. 2026.</p>
-<p class="ref">QWEN TEAM. <b>Qwen2.5 Technical Report</b>. 2024. arXiv:2412.15115.</p>
-<p class="ref">ROBERTSON, Stephen; ZARAGOZA, Hugo. The Probabilistic Relevance Framework: BM25 and Beyond. <b>Foundations and Trends in Information Retrieval</b>, v. 3, n. 4, p. 333-389, 2009.</p>
+<p class="ref">QWEN et al. <b>Qwen2.5 Technical Report</b>. 2024. arXiv:2412.15115.</p>
+<p class="ref">ROBERTSON, Stephen; ZARAGOZA, Hugo. The Probabilistic Relevance Framework: BM25 and Beyond. <b>Foundations and Trends in Information Retrieval</b>, 2009. DOI: 10.1561/1500000019.</p>
 <p class="ref">STREAMLIT. <b>[Documentação oficial do Streamlit]</b>. Disponível em: https://docs.streamlit.io. Acesso em: 30 nov. 2026.</p>
 <p class="ref">WILSON, Edwin B. Probable inference, the law of succession, and statistical inference. <b>Journal of the American Statistical Association</b>, v. 22, n. 158, p. 209-212, 1927.</p>
 </section>
@@ -557,13 +557,13 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 <h2 class="s">A.1 IA no desenvolvimento</h2>
 <p>Conforme o README do projeto, o Claude Code, da Anthropic, foi usado na estrutura inicial, no MVP, nos testes, na documentação e nos dois subagentes de revisão (<code>.claude/agents/</code>), com os modelos Claude Opus 5.5 (interações 1 a 8) e Claude Sonnet 5.5 (interação 9), registrados interação por interação em <code>PROMPTS.md</code> (9 interações, cada uma com o prompt, o que foi aceito, corrigido ou descartado e o motivo). O grupo responde por todo o código, independentemente de quem ou do que o escreveu. <span class="pendente">[PREENCHER: plano do Claude Code usado e como ele atende à regra de custo zero]</span>, informação que o próprio README do projeto deixa em aberto.</p>
 <h2 class="s">A.2 IA em execução</h2>
-<p>O produto entregue usa só modelos abertos executados localmente pelo Ollama (<code>qwen2.5:3b</code> na geração, <code>nomic-embed-text</code> nos embeddings e, opcionalmente, <code>qwen2.5vl:3b</code> para ler prints), além do reranker FlashRank. Não usa chave de API, serviço pago nem envio de dados a terceiros.</p>
+<p>O produto entregue usa só modelos abertos executados localmente pelo Ollama (<code>qwen2.5:3b</code> na geração e <code>nomic-embed-text</code> nos embeddings), além do reranker FlashRank. A API aceita, como recurso opcional, imagens lidas por um modelo de visão (<code>qwen2.5vl:3b</code>); a interface web não usa esse recurso. Não usa chave de API, serviço pago nem envio de dados a terceiros.</p>
 <h2 class="s">A.3 O que a IA errou</h2>
 <p>O registro em <code>PROMPTS.md</code> documenta os erros, entre eles: um <code>.dockerignore</code> que excluía os arquivos <code>*.md</code> e tiraria a base da imagem; uma limpeza de HTML que apagaria textos como <code>Bearer &lt;token&gt;</code>; um erro de sobreposição no chunking de tamanho fixo, pego por um teste; arquivos YAML inválidos; a escolha de uma fonte comercial na interface; uma verificação que aceitava recusa com citação e conhecimento externo com uma citação qualquer, apontada por um subagente; o reranker como padrão, que piorava a recuperação e só foi percebido na validação com dados reais; duas regras de prompt sem ganho medido, que foram retiradas; e um script de análise que falhou na primeira execução. Dois limites persistem: a alucinação do caso 3 passou por uma verificação desenhada pela própria IA, e o modelo de 3B ainda recusa perguntas que têm resposta.</p>
 <h2 class="s">A.4 IA na escrita deste trabalho</h2>
 <p>Este texto foi redigido como rascunho com apoio do Claude Code, a partir de documentos e evidências do repositório, sem fontes além das listadas nas Referências. Os números vêm dos arquivos de <code>evidencias/</code>. O grupo deve revisar o texto e conferir <b>todas</b> as referências e citações na fonte original antes da entrega.</p>
 <h2 class="s">A.5 Contribuição dos autores</h2>
-<p>Conforme os papéis registrados no README do projeto: Gustavo Correa Lima, backend, arquitetura, pipeline RAG e infraestrutura; Larissa Paula de Almeida Campos, dados, conjunto de avaliação de 50 perguntas e testes automatizados; Rafael Dourado Coimbra, interface web, documentação técnica e pesquisa em padrão ABNT. As mudanças da verificação de citações de 24 de novembro (termos críticos, reparo e atribuição) são atribuídas a Rafael Dourado Coimbra em <code>PROMPTS.md</code>. <span class="pendente">[PREENCHER: conferir e detalhar a contribuição individual de cada integrante e o histórico de commits e pull requests antes da entrega]</span></p>
+<p>Conforme os papéis registrados no README do projeto: Gustavo Correa Lima, backend, arquitetura, pipeline RAG e infraestrutura; Larissa Paula de Almeida Campos, dados, conjunto de avaliação de 50 perguntas e testes automatizados; Rafael Dourado Coimbra, interface web, documentação técnica e pesquisa em padrão ABNT. As mudanças da verificação de citações de 24 de novembro (termos críticos, reparo e atribuição) são atribuídas a Rafael Dourado Coimbra em <code>PROMPTS.md</code>. No histórico do Git, até 1.º de dezembro de 2026, constam commits de Rafael Dourado Coimbra (verificação de citações, conjunto de desenvolvimento, teste de carga e documentação) e de Gustavo Correa Lima (demais módulos, avaliação, interface, scripts de instalação e documentação); não constam commits de Larissa Paula de Almeida Campos. Os pull requests #1 e #2 foram mesclados pelo autor, sem revisão de outro integrante.</p>
 </section>
 
 <section class="cap" id="apB">
@@ -573,7 +573,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 <li>subir o sistema: <code>docker compose up --build</code> (interface em <code>http://localhost:8501</code> e API em <code>http://localhost:8000</code>); se o Ollama do Windows ocupar a porta 11434, definir antes <code>OLLAMA_PORT=11435</code>;</li>
 <li>reproduzir a recuperação no container: <code>docker compose run --rm api python -m eval.run_eval --strategies recursive --modes hybrid --k 5</code>, que deve mostrar Recall@5 de 0,92;</li>
 <li>repetir a avaliação oficial com geração (cerca de 30 minutos em CPU): <code>docker compose run --rm api python -m eval.run_eval --reindex --generate</code>; a geração varia entre execuções;</li>
-<li>rodar os testes, sem Docker: <code>python -m pytest -q</code> (207 testes) e <code>python -m ruff check .</code>.</li>
+<li>rodar os testes, sem Docker: <code>python -m pytest -q</code> (214 testes) e <code>python -m ruff check .</code>.</li>
 </ol>
 </section>
 

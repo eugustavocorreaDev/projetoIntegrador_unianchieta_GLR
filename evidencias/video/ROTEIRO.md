@@ -109,7 +109,7 @@ Tempos do **vídeo final** (já sem as esperas cortadas).
 ### 4:10 a 4:30 · CI verde no GitHub
 
 - **Mostrar:** a página de Actions do repositório, com a execução mais recente **verde**: "Lint e testes" e "Build das imagens". Depois da tag `v1.0`, mostrar a execução da tag.
-- **Falar:** "A integração contínua roda o lint, 207 testes e o build das imagens a cada push."
+- **Falar:** "A integração contínua roda o lint, 214 testes e o build das imagens a cada push."
 
 ### 4:30 a 5:00 · Limitações e encerramento
 

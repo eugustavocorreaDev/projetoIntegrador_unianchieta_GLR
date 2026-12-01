@@ -47,13 +47,11 @@ Conferido no PDF gerado: 31 páginas; do 1 INTRODUÇÃO ao 6 CONCLUSÃO são **1
 
 ## O que falta (campos visíveis em amarelo no PDF)
 
+**Preenchidos em 01/12/2026:** cidade (Franco da Rocha) e professor (Alessandro Silva Ferreira), informados pelo grupo; o curso (Análise e Desenvolvimento de Sistemas) foi **deduzido do código da disciplina e precisa ser confirmado**; o Apêndice A.5 traz só o que o histórico do Git mostra (não há commits da Larissa; se ela contribuiu de outra forma, o texto deve ser ajustado). O que continua em amarelo:
+
 | Campo | Onde | Quem decide |
 | --- | --- | --- |
-| `[PREENCHER: cidade]` | capa e folha de rosto | grupo |
-| `[PREENCHER: nome do curso]` | folha de rosto | grupo |
-| `[PREENCHER: nome do professor/orientador]` | folha de rosto | grupo |
 | `[PREENCHER: plano do Claude Code usado e como ele atende à regra de custo zero]` | Apêndice A.1 (o README do projeto também deixa isso em aberto) | grupo |
-| `[PREENCHER: conferir e detalhar a contribuição individual de cada integrante e o histórico de commits e pull requests antes da entrega]` | Apêndice A.5 | grupo |
 | `[CONFERIR EDIÇÃO VIGENTE]` (3 vezes) | Referências: NBR 6023, 10520 e 14724 (e a citação no capítulo 3.1) | grupo |
 | Nota "RASCUNHO PENDENTE DE CONFERÊNCIA HUMANA" | capa | remover antes de entregar |
 | Nome completo da instituição | capa e folha de rosto estão com "UNIANCHIETA" | grupo, se a instituição exigir outro formato |
@@ -76,6 +74,9 @@ O texto usa **só** estas fontes, sem nenhuma outra. Para cada uma, abra a fonte
 
 Pontos de atenção:
 
+- **Conferido em 30/11/2026, por leitura das fontes originais:** Lewis et al., Nogueira e Cho, Nussbaum et al. e Qwen (páginas do arXiv: título, autores e ano batem); Wilson (1927) e Cormack et al. (2009) (registro do CrossRef: título, autores, ano, volume, número e páginas batem). Ajustes feitos: o autor do relatório do Qwen é "Qwen" (42 autores), então a entrada virou `QWEN et al.`; e a página do Nomic Embed informa "Accepted to TMLR", que pode ser acrescentado se o grupo preferir citar o periódico.
+- **Robertson e Zaragoza (2009):** título, autores, periódico, ano e DOI foram confirmados, mas **volume, número e páginas divergem entre as fontes**: o CrossRef e a Emerald informam v. 4, n. 1-2, p. 1-174, enquanto a citação mais difundida é v. 3, n. 4, p. 333-389. Como não deu para decidir, a entrada ficou **sem** volume e páginas, com o DOI. Confira no DBLP ou no Google Acadêmico antes de acrescentá-los.
+- **Não conferidas:** a documentação de FastAPI, Qdrant, Ollama e Streamlit (os títulos entre colchetes foram atribuídos por quem redigiu) e as três normas da ABNT.
 - As referências em arXiv e em anais estão exatamente como foram fornecidas ao redigir o rascunho (sem local, editora, DOI nem URL). A NBR 6023 pode exigir esses dados; acrescente-os **só** depois de conferi-los na fonte.
 - O enunciado pede no mínimo 8 referências, das quais ao menos 4 são artigos científicos, documentação oficial ou normas: há 14 (7 artigos, 4 documentações e 3 normas).
 - Nenhuma afirmação sobre a literatura vai além do que a lista acima sustenta. Se encontrar uma frase do capítulo 2 que a fonte não sustente, corrija ou apague.
