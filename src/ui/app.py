@@ -20,7 +20,17 @@ import httpx
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sorteio import DRAW_KINDS, pick, search_note, verdict  # noqa: E402
 from styles import CSS  # noqa: E402
+from textos import (  # noqa: E402
+    CHUNKING_HELP,
+    HOW_IT_WORKS,
+    MODE_HELP,
+    ONLY_SEARCH_HELP,
+    RETRIEVAL_HELP,
+    STRATEGY_HELP,
+    TOPK_HELP,
+)
 
 API_URL = os.getenv("API_URL", "http://localhost:8000").rstrip("/")
 TIMEOUT = httpx.Timeout(float(os.getenv("UI_TIMEOUT_S", "300")), connect=5.0)
@@ -304,14 +314,32 @@ def rate(numerator: int, denominator: int) -> str:
 
 with st.sidebar:
     st.markdown("## Configuração")
-    strategy = st.selectbox("Estratégia de chunking", list(STRATEGIES), format_func=STRATEGIES.get)
-    mode = st.selectbox("Recuperação", list(MODES), format_func=MODES.get)
-    top_k = st.slider("Trechos enviados ao modelo (top-k)", 1, 10, 5)
-    only_search = st.toggle("Só recuperar (sem LLM)", value=False)
     st.caption("Valem para as três abas.")
+    health = fetch_health()
+    counts = (health or {}).get("collections") or {}
+
+    strategy = st.selectbox(
+        "Estratégia de chunking",
+        list(STRATEGIES),
+        format_func=STRATEGIES.get,
+        key="cfg_strategy",
+        help=CHUNKING_HELP,
+    )
+    pieces = f" ({counts[strategy]} pedaços na base)" if counts.get(strategy) else ""
+    st.caption(STRATEGY_HELP[strategy] + pieces)
+
+    mode = st.selectbox(
+        "Recuperação", list(MODES), format_func=MODES.get, key="cfg_mode", help=RETRIEVAL_HELP
+    )
+    st.caption(MODE_HELP[mode])
+
+    top_k = st.slider("Trechos enviados ao modelo (top-k)", 1, 10, 5, help=TOPK_HELP)
+    st.caption("Quantos trechos a IA lê para responder (de 1 a 10).")
+
+    only_search = st.toggle("Só recuperar (sem LLM)", value=False, help=ONLY_SEARCH_HELP)
+    st.caption("Mostra só os trechos encontrados, sem a IA escrever a resposta.")
 
     st.markdown("## Status")
-    health = fetch_health()
     if health is None:
         st.markdown(
             f'<p class="status-line">🔴 API indisponível em {API_URL}</p>', unsafe_allow_html=True
@@ -325,7 +353,8 @@ with st.sidebar:
         ]
         for name, count in (health.get("collections") or {}).items():
             lines.append(
-                f"📚 {STRATEGIES.get(name, name)}: {count if count is not None else '?'}" " chunks"
+                f"📚 {STRATEGIES.get(name, name)}: {count if count is not None else '?'}"
+                " pedaços (chunks)"
             )
         st.markdown(
             "".join(f'<p class="status-line">{line}</p>' for line in lines), unsafe_allow_html=True
@@ -375,17 +404,47 @@ def _new_chat() -> None:
     st.session_state["messages"] = []
 
 
+def _draw_question() -> None:
+    """Sorteia uma pergunta do conjunto de teste e a deixa pronta para ser enviada."""
+    questions, _ = fetch_questions()
+    asked = st.session_state.setdefault("asked_ids", [])
+    chosen = pick(questions or [], st.session_state.get("draw_kind", "all"), asked)
+    if chosen is None:
+        return
+    st.session_state["pending_question"] = chosen["question"]
+    st.session_state["pending_drawn"] = {
+        "id": chosen["id"],
+        "answerable": bool(chosen.get("answerable")),
+        "expected_source": chosen.get("expected_source"),
+    }
+
+
 def render_message(message: dict, latest: bool) -> None:
     """Uma troca da conversa: a pergunta do usuário e a resposta do assistente."""
+    drawn = message.get("drawn")
     with st.chat_message("user", avatar="🧑"):
+        badge = (
+            f' <span class="chip">🎲 sorteada · {html.escape(drawn["id"])}</span>' if drawn else ""
+        )
         st.markdown(
-            f'<div class="rag-user">{html.escape(message["question"])}</div>',
+            f'<div class="rag-user">{html.escape(message["question"])}{badge}</div>',
             unsafe_allow_html=True,
         )
     with st.chat_message("assistant", avatar="📘"):
         if message["error"]:
             st.error(message["error"])
         elif message["data"]:
+            if drawn and message["only"]:
+                st.caption(f"🎯 Pergunta sorteada ({drawn['id']}): {search_note(drawn)}")
+            elif drawn:
+                level, text = verdict(drawn, message["data"])
+                icon = {"ok": "✅", "warn": "⚠️", "bad": "❌"}[level]
+                title = f"Pergunta sorteada ({html.escape(drawn['id'])})"
+                st.markdown(
+                    f'<div class="rag-verdict {level}">🎯 <b>{title}</b>: '
+                    f"{html.escape(text)} {icon}</div>",
+                    unsafe_allow_html=True,
+                )
             render_result(
                 message["data"], message["mode"], message["only"], mock=MOCK_MODE, show_all=latest
             )
@@ -401,6 +460,9 @@ with tab_ask:
     if messages:
         head[1].button("🧹 Nova conversa", on_click=_new_chat, use_container_width=True)
 
+    with st.expander("ℹ️ Como funciona e como testar", expanded=not messages):
+        st.markdown(HOW_IT_WORKS)
+
     if not messages:
         st.caption("Experimente")
         for column, text in zip(st.columns(len(EXAMPLES)), EXAMPLES, strict=True):
@@ -409,9 +471,37 @@ with tab_ask:
     for i, message in enumerate(messages):
         render_message(message, latest=i == len(messages) - 1)
 
+    test_questions, _ = fetch_questions()
+    if test_questions:
+        with_answer = sum(1 for q in test_questions if q["answerable"])
+        outside = len(test_questions) - with_answer
+        st.caption(
+            "🎲 Sem ideia do que perguntar? Sorteie uma pergunta do conjunto de teste "
+            f"({with_answer} com resposta na base e {outside} fora dela): "
+            "o sistema mostra se acertou."
+        )
+    else:
+        st.caption("🎲 Não consegui carregar as perguntas de teste (a API está no ar?).")
+    draw_cols = st.columns([3, 2])
+    draw_cols[0].selectbox(
+        "Sortear entre",
+        list(DRAW_KINDS),
+        format_func=DRAW_KINDS.get,
+        key="draw_kind",
+        label_visibility="collapsed",
+    )
+    draw_cols[1].button(
+        "🎲 Sortear outra pergunta" if messages else "🎲 Sortear pergunta",
+        on_click=_draw_question,
+        disabled=not test_questions,
+        use_container_width=True,
+    )
+
     typed = st.chat_input("Escreva sua pergunta e tecle Enter", max_chars=1000)
     pending = st.session_state.pop("pending_question", None)
+    pending_drawn = st.session_state.pop("pending_drawn", None)
     question = typed if typed is not None else pending
+    drawn = pending_drawn if typed is None else None
 
     if question is not None:
         question = question.strip()
@@ -429,6 +519,7 @@ with tab_ask:
                     "mode": mode,
                     "only": only_search,
                     "question": question,
+                    "drawn": drawn,
                 }
             )
             del messages[:-MAX_MESSAGES]

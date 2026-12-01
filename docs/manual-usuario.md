@@ -28,6 +28,8 @@ A aba funciona como um chat:
 - **A conversa:** cada pergunta aparece num balão azul 🧑, e a resposta logo abaixo 📘. Em CPU, a resposta leva de 10 s a 60 s.
 - **Os detalhes:** as perguntas anteriores continuam na tela com a resposta e as fontes citadas. A lista completa de trechos aparece só na resposta mais recente.
 - **Nova conversa:** limpa a tela.
+- **Como funciona:** o quadro **"ℹ️ Como funciona e como testar"** vem aberto na primeira visita e explica, em poucas linhas, o que o sistema é e de onde vem a resposta.
+- **Sortear uma pergunta:** o botão **"🎲 Sortear pergunta"**, logo acima do campo de texto, sorteia uma pergunta do conjunto de teste do projeto (50 com resposta na base e 14 fora dela), para você não precisar adivinhar o que perguntar. Escolha ao lado o tipo: qualquer pergunta, só as que têm resposta ou só as fora da base. Depois da resposta, uma faixa **"🎯 Pergunta sorteada"** diz o que era esperado e se o sistema acertou: verde (✅) se acertou, amarela (⚠️) se respondeu citando outro arquivo, vermelha (❌) se recusou o que tinha resposta ou respondeu o que não tinha. Cada clique sorteia uma pergunta que ainda não saiu; quando todas saem, recomeça.
 - **Independência:** cada pergunta é respondida de forma independente, só com a documentação. O assistente **não** usa as mensagens anteriores. Por isso, "e no Docker?" sem contexto tende a ser recusada; escreva a pergunta completa.
 
 ![Pergunta digitada no campo de chat, pronta para enviar com Enter](../evidencias/prints/02-pergunta.png)
@@ -64,12 +66,12 @@ Na recusa, a lista de baixo passa a se chamar **"Trechos mais próximos encontra
 
 ## 5. Comparar estratégias
 
-Na barra lateral:
+Na barra lateral, cada opção tem uma explicação logo abaixo e um **?** com mais detalhes:
 
-- **Estratégia de chunking:** recursiva por seções ou tamanho fixo (baseline).
-- **Recuperação:** híbrida + reranking, híbrida, só vetorial ou só BM25.
-- **Top-k:** quantos trechos vão para o modelo.
-- **Só recuperar (sem LLM):** mostra apenas os trechos encontrados, em segundos, sem gerar resposta. Útil para comparar estratégias rapidamente.
+- **Estratégia de chunking:** *chunking* é como os documentos são cortados em pedaços (chunks) antes de serem indexados. **Recursiva por seções** (padrão) respeita os títulos e os parágrafos e gera pedaços coerentes (136 na base). **Tamanho fixo** (baseline) corta a cada cerca de 800 caracteres sem olhar a estrutura e serve de comparação (94 pedaços).
+- **Recuperação:** como a busca escolhe os trechos. **Híbrida** (padrão) combina a busca por significado com a busca por palavras exatas e foi a que mais acertou na avaliação (Recall@5 de 92%). **Híbrida + reranking** reordena os trechos com um modelo extra e piorou (56% a 58%). **Só vetorial** busca por significado. **Só BM25** busca por palavras exatas.
+- **Trechos enviados ao modelo (top-k):** de 1 a 10, quantos trechos a busca entrega à IA para escrever a resposta. Poucos (1 a 3) deixam a resposta mais focada, mas podem faltar contexto; muitos (8 a 10) trazem mais contexto, porém ficam mais lentos e aumentam a chance de a IA se confundir. O padrão é 5, o valor da avaliação.
+- **Só recuperar (sem LLM):** mostra apenas os trechos que a busca encontrou, sem a IA escrever a resposta. Leva segundos em vez de dezenas de segundos e serve para ver o que a busca acha e comparar estratégias.
 
 ![A mesma pergunta com a busca híbrida (responde) e com reranking (recusa e busca mais lenta)](../evidencias/prints/05-comparacao-estrategias.png)
 

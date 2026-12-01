@@ -1,6 +1,6 @@
 # Integração contínua (CI)
 
-A CI roda a cada push, em pull requests e em tags `v*` ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)): lint (`ruff`), 214 testes (`pytest`) e build das imagens Docker.
+A CI roda a cada push, em pull requests e em tags `v*` ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)): lint (`ruff`), 240 testes (`pytest`) e build das imagens Docker.
 
 | O que | Link |
 | --- | --- |

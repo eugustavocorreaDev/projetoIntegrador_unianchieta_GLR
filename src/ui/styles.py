@@ -119,6 +119,15 @@ textarea { border-radius: 10px !important; }
 }
 [data-testid="stChatMessage"] .rag-card { margin-top: 0; }
 [data-testid="stChatInput"] textarea { font-family: var(--font-body) !important; }
+.rag-verdict {
+  border-radius: 10px; padding: .55rem .85rem; margin: .25rem 0 .75rem; font-size: .9rem;
+  line-height: 1.5; border: 1px solid var(--border); background: var(--surface);
+}
+.rag-verdict.ok { background: var(--ok-soft); border-color: #BBF7D0; color: var(--ok); }
+.rag-verdict.warn {
+  background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn);
+}
+.rag-verdict.bad { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
 
 /* Responsividade: tablet e celular */
 @media (max-width: 900px) {

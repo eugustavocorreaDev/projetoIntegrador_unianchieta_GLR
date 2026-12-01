@@ -98,8 +98,8 @@ Intervalo de confiança de 95% (Wilson) do Recall@5: híbrida [0,81; 0,97]; base
 | 1 | Problema, arquitetura e planejamento (10) | ✅ | README com problema e métricas; `docs/arquitetura.md` com diagramas, camadas e 3 ADRs (a ADR 002 foi revisada com dados) | — |
 | 2 | Funcionamento do MVP e desafio do tema (20) | 🟡 | Fluxo de ponta a ponta com o Ollama real, avaliação oficial, auditoria ao vivo da interface | Vídeo |
 | 3 | Avaliação experimental (20) | ✅ | Conjunto de teste congelado e separado do de calibração, baseline, 2 estratégias × 4 modos, análise de erros, reexecução no código final e isolamento do efeito do modelo | — |
-| 4 | Qualidade de engenharia (15) | ✅ | 214 testes, 94% de cobertura, CI verde nos 6 pushes (inclusive o build das imagens), teste de carga da API, erros tratados, sem segredos, custo zero, `docker compose up --build` executado do zero (`evidencias/docker/`) | CI verde na tag `v1.0` (evidência 2) |
-| 5 | Uso crítico da IA (10) | 🟡 | `PROMPTS.md` com 9 interações, erros da IA, correções medidas e descartes | Chegar a 10 ou mais |
+| 4 | Qualidade de engenharia (15) | ✅ | 240 testes, 95% de cobertura, CI verde nos 6 pushes (inclusive o build das imagens), teste de carga da API, erros tratados, sem segredos, custo zero, `docker compose up --build` executado do zero (`evidencias/docker/`) | CI verde na tag `v1.0` (evidência 2) |
+| 5 | Uso crítico da IA (10) | ✅ | `PROMPTS.md` com 10 interações, erros da IA, correções medidas e descartes | As 10 foram conduzidas por um integrante e as caixas de revisão humana estão desmarcadas |
 | 6 | Documentação ABNT e técnica, e demonstração (15) | 🟡 | `docs/` completo e instalação assistida; rascunho do trabalho ABNT em `docs/pesquisa-abnt/` (31 páginas, 19 textuais) e roteiro do vídeo | Conferência humana do PDF (campos em aberto e todas as referências) e gravação do vídeo |
 | 7 | Contribuição individual e defesa oral (10) | ⏳ | Papéis no README | Commits e PRs de todos os integrantes: em 30/11, o histórico tem commits de dois dos três integrantes |
 
@@ -126,4 +126,4 @@ Intervalo de confiança de 95% (Wilson) do Recall@5: híbrida [0,81; 0,97]; base
    - "Quantos workers o fastapi run usa por padrão?" era a alucinação do caso 3 e hoje deve ser recusada.
 4. **Aba Validação:** a parte 1 reproduz o Recall@5 de cerca de 92%, e a parte 2 reproduz as taxas de geração (com a variação de uma execução para outra descrita na seção 3).
 5. **Avaliação oficial:** `python -m eval.run_eval --reindex --generate` (cerca de 30 min em CPU). No Windows sem Docker, use `QDRANT_MODE=local` e um `QDRANT_PATH` próprio, para não disputar a trava do índice com a API.
-6. **Testes:** `.\.venv\Scripts\python.exe -m pytest` deve terminar com `214 passed`.
+6. **Testes:** `.\.venv\Scripts\python.exe -m pytest` deve terminar com `240 passed`.

@@ -437,4 +437,34 @@ O `hybrid_rerank` teve Recall@5 de 58% (`fixed`) e 56% (`recursive`), o que conf
 
 ---
 
+## Interação 10: melhoria da interface para quem não conhece o projeto (configuração explicada e sorteio de perguntas)
+
+- **Data:** 2026-12-01 · **Integrante:** Gustavo Correa Lima · **Ferramenta:** Claude Code (Anthropic), modelo Claude Sonnet 5.5
+- **Objetivo:** tornar a interface compreensível para quem não está a par do projeto e permitir testar o sistema sem adivinhar perguntas.
+- **Prompt (resumido, a partir do feedback de uso):** "Algumas questões não estão detalhadas: a configuração, a estratégia de chunking (recursiva por seções e tamanho fixo como baseline). Temos uma página que roda, mas tem problemas: há algumas perguntas para testar, e eu vou ficar chutando pergunta aleatória até acertar alguma? Depois de enviar uma pergunta e ela ser respondida, seria bom ter algo que sorteie a próxima pergunta para testar de novo. Falta informação na parte de configuração: o que significa 'só recuperar sem LLM'? O que significam os 'trechos enviados' (1, 5, 10)? Falta informação para rodar o projeto com mais clareza e trazer as respostas e as informações para quem não está a par do projeto."
+- **Resumo da resposta:**
+  - **Sorteio de perguntas** (`src/ui/sorteio.py`): o botão "🎲 Sortear pergunta" sorteia uma pergunta do conjunto de teste, que a interface já recebia da API (`GET /validation/questions`). Dá para escolher o grupo (qualquer uma, só as com resposta na base ou só as fora dela). Não repete até todas saírem. Depois da resposta, uma faixa compara o esperado com o que o sistema fez: verde se acertou, amarela se respondeu citando outro arquivo, vermelha se recusou o que tinha resposta ou respondeu o que não tinha.
+  - **Configuração explicada** (`src/ui/textos.py`): cada opção da barra lateral ganhou uma frase logo abaixo e um tooltip. Explicam o que é chunking e a diferença entre recursiva e tamanho fixo (com a contagem real de pedaços da base), o que cada modo de recuperação faz e quanto acertou na avaliação, o que é o top-k e o efeito de poucos ou muitos trechos, e o que o "só recuperar" mostra.
+  - **Quadro "Como funciona e como testar"**: aberto na primeira visita, diz o que o sistema é, de onde vem a resposta, como testar sem chutar e quanto tempo leva.
+  - **Documentação:** manual do usuário, README, `docs/api.md` e tabela de testes.
+- **Aceito:**
+  - o sorteio usando o conjunto de teste que a API já serve, porque ele já tem o gabarito (arquivo esperado e se a pergunta tem resposta) e permite conferir o resultado na hora;
+  - os textos de ajuda em um módulo só, para serem lidos e revisados sem código ao redor;
+  - 26 testes novos (de 214 para 240), com cobertura de 95%.
+- **Corrigido durante a interação:**
+  - o lint (limite de 100 caracteres por linha) reprovou os textos longos, e eles foram para um módulo com a exceção declarada só ali, em vez de picotar as frases;
+  - um dos meus testes esperava "erro" quando o sistema "responde" uma pergunta com resposta sem citar arquivo nenhum; o certo é aviso. A expectativa do teste estava errada, não o código.
+- **Descartado:**
+  - **gerar perguntas novas com IA** para o sorteio: não haveria gabarito para conferir o resultado, e custaria latência;
+  - **criar um conjunto de perguntas só para a interface:** o de teste já existe e é só lido, então sortear dele não altera o arquivo congelado nem a avaliação oficial;
+  - **esconder o gabarito:** a interface mostra o arquivo esperado depois da resposta. É proposital, para demonstração, mas quem usa o sorteio vê a resposta esperada do conjunto de teste.
+- **Limitações:**
+  - as capturas de tela em `evidencias/prints/` foram tiradas antes e **não mostram** o quadro, as explicações nem o sorteio; precisam ser refeitas antes da entrega;
+  - os textos citam números da avaliação (Recall@5 de 92% e 56% a 58%) escritos à mão, que ficam desatualizados se a avaliação for repetida;
+  - a conferência olha o arquivo citado, e não o conteúdo da resposta (a mesma limitação da validação).
+- **Verificação:** lint limpo, 240 testes passando, cobertura de 95%. Conferido ao vivo na pilha Docker, com a IA real: a pergunta u07 foi sorteada e recusada (✅), e a q05 foi respondida citando `parametros.md` (✅).
+- **Revisão humana (outro integrante):** [ ] leu os textos de ajuda e achou claros para quem não conhece o projeto · [ ] testou o sorteio na interface · [ ] aprovou o PR
+
+---
+
 <!-- Próximas interações: 3 a 10+. Registre também usos menores mas relevantes (ex.: depurar um erro, ajustar um prompt após a avaliação). -->

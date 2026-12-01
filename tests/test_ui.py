@@ -1,5 +1,6 @@
 """Testes da interface com o AppTest do Streamlit, com a API simulada (sem rede)."""
 
+import random
 from pathlib import Path
 
 import pytest
@@ -116,7 +117,13 @@ def _retrieval_rows(ids: list[str]) -> list[dict]:
 @pytest.fixture
 def fake_api(monkeypatch):
     """API simulada: responde cada endpoint pelo caminho e guarda o que foi enviado."""
-    state = {"answer": _answer(False), "fail": False, "health": HEALTH, "posts": []}
+    state = {
+        "answer": _answer(False),
+        "fail": False,
+        "health": HEALTH,
+        "posts": [],
+        "no_questions": False,
+    }
 
     def fake_get(url, **kwargs):
         path = url.removeprefix("http://localhost:8000")
@@ -127,6 +134,9 @@ def fake_api(monkeypatch):
         elif path.startswith("/documents/"):
             body = DOC_DETAIL
         elif path == "/validation/questions":
+            if state["no_questions"]:
+                err = {"detail": "indisponível"}
+                return httpx.Response(500, json=err, request=httpx.Request("GET", url))
             body = QUESTIONS
         else:
             return httpx.Response(404, json={"detail": "?"}, request=httpx.Request("GET", url))
@@ -364,3 +374,118 @@ def test_source_excerpt_with_blank_line_stays_inside_one_html_block(fake_api):
     excerpts = [m.value for m in at.markdown if 'class="rag-excerpt"' in m.value]
     assert excerpts and all("\n" not in e for e in excerpts)
     assert "Primeiro parágrafo.&#10;&#10;# Título dentro do trecho" in excerpts[0]
+
+
+def _draw(at):
+    _button(at, "Sortear").click()
+    at.run()
+    at.run()  # o AppTest para no st.rerun(); a nova execução mostra a tela como o navegador mostra
+
+
+def _only_asks(fake_api):
+    return [p[1]["question"] for p in fake_api["posts"] if p[0].endswith("/ask")]
+
+
+def test_draw_unanswerable_question_shows_expected_refusal(fake_api):
+    at = _app()
+    at.selectbox(key="draw_kind").select("unanswerable").run()
+    _draw(at)
+    assert _only_asks(fake_api) == ["Como configurar GraphQL?"]
+    page = _html(at)
+    assert "sorteada · u01" in page and "Pergunta sorteada (u01)" in page
+    assert 'class="rag-verdict ok"' in page and "Esperado: recusar" in page
+
+
+def test_draw_answerable_question_checks_the_cited_file(fake_api, monkeypatch):
+    monkeypatch.setattr(random, "choice", lambda seq: next(q for q in seq if q["id"] == "q01"))
+    at = _app()
+    at.selectbox(key="draw_kind").select("answerable").run()
+    _draw(at)
+    page = _html(at)
+    assert 'class="rag-verdict ok"' in page and "citando testes.md" in page
+
+
+def test_draw_warns_when_the_answer_cites_another_file(fake_api, monkeypatch):
+    monkeypatch.setattr(random, "choice", lambda seq: next(q for q in seq if q["id"] == "q02"))
+    at = _app()
+    at.selectbox(key="draw_kind").select("answerable").run()
+    _draw(at)
+    page = _html(at)
+    assert 'class="rag-verdict warn"' in page and "seguranca.md" in page and "testes.md" in page
+
+
+def test_draw_flags_a_false_refusal(fake_api, monkeypatch):
+    fake_api["answer"] = _answer(True)
+    monkeypatch.setattr(random, "choice", lambda seq: next(q for q in seq if q["id"] == "q01"))
+    at = _app()
+    at.selectbox(key="draw_kind").select("answerable").run()
+    _draw(at)
+    assert 'class="rag-verdict bad"' in _html(at) and "falsa recusa" in _html(at)
+
+
+def test_draw_does_not_repeat_questions(fake_api):
+    at = _app()
+    at.selectbox(key="draw_kind").select("answerable").run()
+    _draw(at)
+    _draw(at)
+    asked = _only_asks(fake_api)
+    assert len(asked) == 2 and asked[0] != asked[1]
+    assert any("Sortear outra pergunta" in b.label for b in at.button)
+
+
+def test_typed_question_after_a_draw_is_not_marked_as_drawn(fake_api):
+    at = _app()
+    at.selectbox(key="draw_kind").select("unanswerable").run()
+    _draw(at)
+    at.chat_input[0].set_value("Pergunta digitada por mim").run()
+    at.run()
+    page = _html(at)
+    assert page.count("sorteada ·") == 1  # só a primeira troca foi sorteada
+    assert "Pergunta digitada por mim" in page
+
+
+def test_draw_in_search_only_mode_explains_what_to_expect(fake_api):
+    at = _app()
+    at.toggle[0].set_value(True).run()
+    at.selectbox(key="draw_kind").select("answerable").run()
+    _draw(at)
+    assert any(
+        "Pergunta sorteada" in c.value and "veja se ele aparece" in c.value for c in at.caption
+    )
+    assert 'class="rag-verdict' not in _html(at)
+
+
+def test_draw_is_disabled_when_the_test_questions_are_unavailable(fake_api):
+    fake_api["no_questions"] = True
+    st.cache_data.clear()
+    at = _app()
+    assert _button(at, "Sortear").disabled
+    assert any("Não consegui carregar as perguntas de teste" in c.value for c in at.caption)
+
+
+def test_sidebar_explains_every_option(fake_api):
+    at = _app()
+    captions = " ".join(c.value for c in at.caption)
+    assert "respeitando os títulos" in captions and "30 pedaços na base" in captions
+    assert "Recall@5 de 92%" in captions
+    assert "Quantos trechos a IA lê" in captions
+    assert "sem a IA escrever a resposta" in captions
+    assert "Quantos trechos (pedaços de documento)" in at.slider[0].help
+    assert "sem pedir à IA" in at.toggle[0].help
+    assert "pedaços (chunks)" in _html(at)
+
+    at.selectbox(key="cfg_strategy").select("fixed").run()
+    assert "sem olhar a estrutura" in " ".join(c.value for c in at.caption)
+    at.selectbox(key="cfg_mode").select("hybrid_rerank").run()
+    assert "piorou" in " ".join(c.value for c in at.caption)
+
+
+def test_how_it_works_is_open_only_before_the_first_question(fake_api):
+    at = _app()
+    box = next(e for e in at.expander if "Como funciona" in e.label)
+    assert box.proto.expanded
+    assert "Sortear pergunta" in _html(at) and "recusa" in _html(at)
+    at = _ask("Primeira pergunta de teste")
+    at.run()
+    box = next(e for e in at.expander if "Como funciona" in e.label)
+    assert not box.proto.expanded

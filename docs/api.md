@@ -73,7 +73,7 @@ Invoke-RestMethod -Uri http://localhost:8000/ask -Method Post -ContentType "appl
 
 Em <http://localhost:8501>, com três abas:
 
-- **Perguntar:** as perguntas prontas ou o campo de texto (o Enter envia);
+- **Perguntar:** as perguntas prontas, o sorteio de uma pergunta do conjunto de teste (usa `GET /validation/questions`) ou o campo de texto (o Enter envia);
 - **Documentos:** a base indexada, arquivo por arquivo;
 - **Validação:** o conjunto de teste rodado ao vivo.
 

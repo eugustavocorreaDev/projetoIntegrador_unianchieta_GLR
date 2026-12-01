@@ -146,7 +146,7 @@ A interface tem três abas:
 
 | Aba | Para quê |
 | --- | --- |
-| 💬 **Perguntar** | Use as perguntas prontas ou digite e tecle **Enter**. A resposta vem só da documentação, com citações |
+| 💬 **Perguntar** | Use as perguntas prontas, **sorteie uma pergunta do conjunto de teste** (o sistema mostra se acertou) ou digite e tecle **Enter**. A resposta vem só da documentação, com citações. Um quadro explica como funciona, e cada opção da barra lateral tem uma explicação |
 | 📚 **Documentos** | Os 20 arquivos de `data/raw_docs/`, que são tudo o que o assistente sabe, com o texto, os chunks de cada estratégia e as perguntas de teste de cada arquivo |
 | ✅ **Validação** | Roda o conjunto de teste ao vivo: Recall@k da recuperação, respostas fundamentadas e recusas corretas, com download em CSV |
 
