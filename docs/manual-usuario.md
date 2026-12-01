@@ -1,12 +1,14 @@
 # Manual do usuário
 
-> As capturas de tela são geradas pela execução real do sistema e ficam em `evidencias/prints/`. Substitua cada referência abaixo pela imagem correspondente quando ela for capturada.
+> As capturas de tela são da execução real do sistema (pilha Docker, com o Ollama real) e ficam em `evidencias/prints/`. Só a captura do modo de demonstração (seção 8) não foi gerada.
 
 ## 1. Abrir a interface
 
 Com o projeto no ar (`docker compose up --build`), acesse <http://localhost:8501>.
 
 A barra lateral mostra o **Status**: API, Qdrant, Ollama e quantos chunks existem em cada coleção. Tudo verde indica que o sistema está pronto.
+
+![Tela inicial: barra lateral com o status e as opções, aba Perguntar e campo de pergunta](../evidencias/prints/01-tela-inicial.png)
 
 *Captura: `evidencias/prints/01-tela-inicial.png`*
 
@@ -34,6 +36,8 @@ A aba funciona como um chat:
 
 O modelo de visão lê o texto e o código do print. O que ele leu aparece em **"Texto lido do print"**. A resposta continua vindo só da documentação, com citações. A leitura de prints precisa do Ollama com o modelo `qwen2.5vl:3b` e fica desativada no Modo de Visualização.
 
+![Pergunta digitada no campo de chat, pronta para enviar com Enter](../evidencias/prints/02-pergunta.png)
+
 *Captura: `evidencias/prints/02-pergunta.png`*
 
 ## 3. Ler a resposta e as fontes
@@ -42,6 +46,8 @@ O modelo de visão lê o texto e o código do print. O que ele leu aparece em **
 - Abaixo, os chips mostram a latência total, o tempo de recuperação e de geração, o modo de busca usado e quantos trechos foram enviados ao modelo.
 - Em **Fontes citadas**, cada cartão expansível mostra o arquivo de origem, a seção, a pontuação de relevância (com barra) e o trecho exato recuperado.
 - Em **Todos os trechos enviados ao modelo**, aparecem todos os trechos do contexto, inclusive os não citados.
+
+![Resposta fundamentada com selos de citação, chips de latência e fontes citadas](../evidencias/prints/03-resposta-com-citacoes.png)
 
 *Captura: `evidencias/prints/03-resposta-com-citacoes.png`*
 
@@ -58,6 +64,8 @@ Se a documentação não cobre a pergunta (por exemplo, "Como configurar GraphQL
 
 Na recusa, a lista de baixo passa a se chamar **"Trechos mais próximos encontrados"**. A busca sempre devolve os trechos mais parecidos, mesmo quando nenhum responde. Por isso, uma pontuação alta de relevância ali não quer dizer que a resposta esteja no trecho.
 
+![Cartão amarelo de recusa anti-alucinação para a pergunta "O que é HTML?"](../evidencias/prints/04-recusa.png)
+
 *Captura: `evidencias/prints/04-recusa.png`*
 
 ## 5. Comparar estratégias
@@ -69,7 +77,9 @@ Na barra lateral:
 - **Top-k:** quantos trechos vão para o modelo.
 - **Só recuperar (sem LLM):** mostra apenas os trechos encontrados, em segundos, sem gerar resposta. Útil para comparar estratégias rapidamente.
 
-*Captura: `evidencias/prints/05-comparacao-estrategias.png`*
+![A mesma pergunta com a busca híbrida (responde) e com reranking (recusa e busca mais lenta)](../evidencias/prints/05-comparacao-estrategias.png)
+
+*Captura: `evidencias/prints/05-comparacao-estrategias.png`: a mesma pergunta com a busca híbrida e com a híbrida + reranking.*
 
 ## 6. Ver a base de conhecimento (aba Documentos)
 
@@ -78,6 +88,8 @@ Mostra **tudo o que o assistente sabe**: os arquivos de `data/raw_docs/`. Em cim
 - **Texto:** o conteúdo do arquivo, como foi indexado;
 - **Chunks:** os pedaços em que ele foi dividido na estratégia da barra lateral (troque a estratégia para comparar);
 - **Perguntas de teste:** as perguntas do conjunto de teste que têm a resposta neste arquivo, com o botão **"Testar a recuperação destas perguntas"**.
+
+![Aba Documentos: 20 documentos, 131 seções, 94 e 136 chunks, tabela filtrável e texto de um arquivo](../evidencias/prints/08-documentos.png)
 
 *Captura: `evidencias/prints/08-documentos.png`*
 
@@ -90,16 +102,20 @@ Roda o conjunto de teste (`eval/datasets/perguntas_teste.json`) contra a API, co
 
 As duas partes têm **Baixar CSV**. Os números do Modo de Visualização não valem como resultado. Os números oficiais do trabalho vêm de `eval/run_eval.py` (ver [avaliacao.md](avaliacao.md)).
 
+![Aba Validação: Recall@5 de 92% (46/50) e MRR de 0,78, com a tabela por pergunta](../evidencias/prints/09-validacao.png)
+
 *Captura: `evidencias/prints/09-validacao.png`*
 
 ## 8. Modo de Visualização (Mock)
 
 Se a máquina não tem Ollama, o `scripts/run_local.ps1` sobe o sistema no Modo de Visualização. Uma faixa azul discreta, **Modo de Visualização (Mock)**, aparece no topo e explica como ativar o LLM real. As respostas passam a ser tópicos com as frases dos trechos recuperados, a seção de origem e a citação de cada uma, além do exemplo de código do trecho principal, em vez de texto gerado por um LLM. O cartão da resposta mostra "Trechos organizados · modo de visualização". A busca, as fontes e a recusa funcionam do mesmo jeito.
 
-*Captura: `evidencias/prints/07-modo-demonstracao.png`*
+*Captura: `evidencias/prints/07-modo-demonstracao.png` (ainda não gerada: o modo de demonstração é só para desenvolvimento e não faz parte da entrega).*
 
 ## 9. Falhas tratadas
 
 Se a API ou o Ollama estiverem fora do ar, a interface mostra uma mensagem de erro em vermelho em vez de travar, e o status da barra lateral fica vermelho. O **Histórico da sessão** lista as perguntas feitas, com ✅ para as respondidas e 🛡️ para as recusadas.
 
-*Captura: `evidencias/prints/06-falha-api.png`*
+![Falha tratada: a interface mostra uma mensagem de erro e o status vermelho quando a API está fora do ar](../evidencias/prints/06-falha-api.png)
+
+*Captura: `evidencias/prints/06-falha-api.png`, com uma segunda instância da interface apontando para uma porta fechada.*

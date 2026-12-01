@@ -1,0 +1,93 @@
+{
+  "answer": "Não encontrei essa informação na documentação indexada.",
+  "refused": true,
+  "refusal_reason": "llm_refusal",
+  "citations": [],
+  "retrieved": [
+    {
+      "rank": 1,
+      "chunk_id": "f7108e23-4887-5a37-bf94-854f7e524194",
+      "source": "cabecalhos-cookies-formularios.md",
+      "section": "Cabeçalhos, cookies e formulários > Formulários com Form",
+      "text": "Formulários HTML enviam os campos codificados como `application/x-www-form-urlencoded`, e não como JSON. Para lê-los, use `Form`:\n\n```python\nfrom fastapi import Form\n\n@app.post(\"/login/\")\nasync def login(username: Annotated[str, Form()], password: Annotated[str, Form()]):\n    # Os campos chegam do formulário, não de um corpo JSON\n    return {\"username\": username}\n```\n\nPara trabalhar com formulários é necessário instalar o pacote `python-multipart`, que já vem incluído em `fastapi[standard]`.\n\nNão é possível declarar, na mesma operação de caminho, campos de formulário e um corpo JSON. A limitação vem do próprio protocolo HTTP: o corpo da requisição tem uma única codificação, ou formulário ou JSON.",
+      "score": 0.03252247488101534,
+      "vector_score": 0.65818197,
+      "bm25_score": 3.1381851595425156,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 2,
+      "chunk_id": "fc21ee3f-1032-58b0-bd95-1ad6b4c59738",
+      "source": "cabecalhos-cookies-formularios.md",
+      "section": "Cabeçalhos, cookies e formulários",
+      "text": "Além do caminho, da consulta e do corpo JSON, uma requisição HTTP pode trazer dados em cabeçalhos, cookies e formulários. O FastAPI lê cada um deles com uma função específica, usada da mesma forma que `Query` e `Path`.",
+      "score": 0.01639344262295082,
+      "vector_score": 0.66073906,
+      "bm25_score": null,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 3,
+      "chunk_id": "df2f5d0b-7d0c-5b46-b802-fc4a611223e1",
+      "source": "respostas-personalizadas.md",
+      "section": "Respostas personalizadas e códigos de status > Escolhendo a classe de resposta",
+      "text": "O argumento `response_class` do decorador define a classe usada para montar a resposta e também o tipo de conteúdo documentado no OpenAPI. As classes ficam em `fastapi.responses`:\n\n| Classe | Uso |\n| --- | --- |\n| `JSONResponse` | Padrão; serializa o conteúdo como JSON |\n| `HTMLResponse` | Devolve uma página HTML |\n| `PlainTextResponse` | Devolve texto puro |\n| `RedirectResponse` | Redireciona o cliente para outra URL, por padrão com o status 307 |\n| `StreamingResponse` | Envia o conteúdo aos poucos, a partir de um iterador |\n| `FileResponse` | Envia um arquivo do disco de forma assíncrona |\n\n```python\nfrom fastapi.responses import HTMLResponse\n\n@app.get(\"/painel\", response_class=HTMLResponse)\nasync def painel():\n    return \"<h1>Painel</h1>\"\n```",
+      "score": 0.016129032258064516,
+      "vector_score": null,
+      "bm25_score": 3.116298080286455,
+      "rerank_score": null,
+      "stages": [
+        "bm25",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 4,
+      "chunk_id": "db715855-0674-5d15-a326-df65357e0aba",
+      "source": "cabecalhos-cookies-formularios.md",
+      "section": "Cabeçalhos, cookies e formulários > Validação e documentação",
+      "text": "`Header`, `Cookie` e `Form` aceitam as mesmas validações e metadados de `Query`, como `min_length`, `max_length`, `pattern`, `title`, `description` e `deprecated`. Os parâmetros aparecem na documentação interativa na seção correspondente: cabeçalhos, cookies ou corpo do formulário.",
+      "score": 0.015873015873015872,
+      "vector_score": 0.65782475,
+      "bm25_score": null,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "rrf"
+      ]
+    },
+    {
+      "rank": 5,
+      "chunk_id": "e138ade5-a405-5bda-a4cc-2ff0ad7261df",
+      "source": "seguranca.md",
+      "section": "Segurança e autenticação > Escopos",
+      "text": "O OAuth2 permite definir escopos, que são permissões nomeadas como `items:read` ou `items:write`. Com a classe `Security` e o parâmetro `scopes`, cada rota declara quais escopos o token precisa ter, e o FastAPI rejeita tokens sem as permissões necessárias.",
+      "score": 0.015625,
+      "vector_score": 0.6566651,
+      "bm25_score": null,
+      "rerank_score": null,
+      "stages": [
+        "vector",
+        "rrf"
+      ]
+    }
+  ],
+  "strategy": "recursive",
+  "mode": "hybrid",
+  "mode_effective": "hybrid",
+  "latency_ms": 13060.2,
+  "timings_ms": {
+    "retrieval": 32.4,
+    "generation": 13027.8
+  },
+  "image_text": null
+}

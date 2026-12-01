@@ -124,7 +124,7 @@ Sem o Ollama, troque a quarta linha por `$env:QDRANT_MODE="local"; $env:LLM_MODE
 
 | Item | Mínimo | Observação |
 | --- | --- | --- |
-| Docker com Compose v2 | Docker 24 / Compose 2.20 | Docker Desktop no Windows e no macOS. No Windows: `winget install -e --id Docker.DockerDesktop` ou `scripts\instalar.ps1 -ComDocker`, e depois reiniciar |
+| Docker com Compose v2 | Docker 24 / Compose 2.20 | Docker Desktop no Windows e no macOS. No Windows: `winget install -e --id Docker.DockerDesktop` ou `scripts\instalar.ps1 -ComDocker`, e depois reiniciar. O **motor precisa estar rodando** (o Docker Desktop mostra "Engine running"; `docker info` tem de responder). Testado com Docker 29.9.3 e Compose v5.7.0 |
 | Memória RAM livre | 8 GB | O modelo de 3B usa cerca de 2,5 GB |
 | Disco livre | 6 GB | Modelos (~2,3 GB) e imagens |
 | Internet | Só na primeira execução | Para baixar imagens, modelos e o reranker |
@@ -146,7 +146,9 @@ O que acontece, em ordem:
 4. `api` sobe em <http://localhost:8000>, com a documentação OpenAPI em <http://localhost:8000/docs>.
 5. `frontend` sobe em <http://localhost:8501> quando a API responde ao healthcheck.
 
-A primeira execução leva de 5 a 15 minutos; as seguintes, menos de 1 minuto. Para parar: `Ctrl+C` ou `docker compose down`. Para apagar também os modelos e o índice: `docker compose down -v`.
+A primeira execução leva de 5 a 15 minutos; as seguintes, menos de 1 minuto. Medido em 30/11/2026, do zero e com internet rápida: **5 min 43 s** (imagens, modelos e indexação) e **20 s** na subida seguinte, com tudo em cache (`evidencias/docker/`). Em rede lenta, a primeira subida pode passar de 30 minutos.
+
+Para parar: `Ctrl+C` ou `docker compose down` (os modelos e o índice ficam nos volumes). Para apagar também os modelos e o índice: `docker compose down -v`; a subida seguinte volta a baixar os modelos.
 
 ### Reindexar depois de mudar a documentação
 
@@ -157,8 +159,15 @@ docker compose run --rm ingest
 ### Opções
 
 - **GPU NVIDIA:** descomente o bloco `deploy` do serviço `ollama` no `docker-compose.yml`. É preciso ter o NVIDIA Container Toolkit.
-- **Perguntas com print:** crie um `.env` com `PULL_VISION_MODEL=true` antes do `docker compose up`. O `ollama-pull` baixa então também o `qwen2.5vl:3b` (~3,2 GB). Sem isso, as perguntas com imagem respondem 503 com a instrução de instalar o modelo. O compose usa o `ollama/ollama:0.12.6`, porque a 0.5.4 não roda esse modelo.
-- **Porta 11434 ocupada** (Ollama também instalado no Windows, pelo caminho Windows): crie um `.env` com `OLLAMA_PORT=11435`, ou feche o Ollama do Windows antes.
+- **Perguntas com print:** crie um `.env` com `PULL_VISION_MODEL=true` antes do `docker compose up`. O `ollama-pull` baixa então também o `qwen2.5vl:3b` (~3,2 GB). Sem isso, as perguntas com imagem respondem 503 com a instrução de instalar o modelo. O compose usa o `ollama/ollama:0.12.6`, porque a 0.5.4 não roda esse modelo. Com a pilha já no ar, dá para baixar só o modelo de visão: `$env:PULL_VISION_MODEL="true"; docker compose run --rm ollama-pull` (1 min 51 s medido em 30/11/2026). A primeira pergunta com print leva cerca de 80 s em CPU (a leitura da imagem toma uns 57 s); testado com um print do erro do `python-multipart`, sem erro 503.
+- **Porta 11434 ocupada** (Ollama também instalado e aberto no Windows, pelo caminho Windows): defina `OLLAMA_PORT` só na sessão do PowerShell, **antes** do `docker compose up`, sem editar o `.env` e sem fechar o Ollama do Windows:
+
+  ```powershell
+  $env:OLLAMA_PORT = "11435"
+  docker compose up --build
+  ```
+
+  O compose publica o Ollama do container na porta 11435 do host. Os outros serviços não são afetados, porque falam com ele pela rede interna do compose. Foi assim que a execução de 30/11/2026 foi feita. Outra saída é criar um `.env` com `OLLAMA_PORT=11435` ou fechar o Ollama do Windows.
 - **Hosts Linux:** os containers gravam em `./logs` e `./eval` com o UID 1000. Se o seu usuário tiver outro UID, rode `sudo chown -R 1000:1000 logs eval` uma vez.
 
 ---
@@ -225,6 +234,9 @@ O primeiro passo para quase todos eles, no Windows, é rodar `scripts\instalar.p
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
 | `docker: CommandNotFoundException` | Docker não instalado | Use o caminho Windows, ou instale o Docker (`scripts\instalar.ps1 -ComDocker`) e reinicie |
+| `docker info` ou `docker compose` falham com o Docker Desktop instalado | O motor está parado | Abra o Docker Desktop e espere "Engine running" (em 30/11 levou menos de 3 minutos) |
+| Erro de porta em uso ao subir o `ollama` | O Ollama do Windows usa a 11434 | Defina `$env:OLLAMA_PORT = "11435"` antes do `docker compose up` (ver "Opções") |
+| O `ingest` aparece como `(health: starting)` e depois `Exited (0)` | Ele usa a imagem da API, cujo healthcheck consulta a porta 8000, que o `ingest` não serve | Normal: o que importa é o código de saída 0 (`docker compose ps -a`) |
 | `running scripts is disabled on this system` | Política de execução do PowerShell | Rode os scripts com `powershell -ExecutionPolicy Bypass -File ...`, como nos exemplos |
 | `ollama: comando não encontrado` logo após instalar | O PowerShell foi aberto antes da instalação | Feche e abra o PowerShell; o `instalar.ps1` já recarrega o PATH sozinho |
 | Faixa "Modo de Visualização (Mock)" na interface | Ollama fechado ou sem os modelos | Rode `scripts\instalar.ps1`; depois feche a janela "RAG API" e rode o `run_local.ps1` de novo |

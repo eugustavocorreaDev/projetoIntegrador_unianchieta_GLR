@@ -368,4 +368,73 @@ O `hybrid_rerank` teve Recall@5 de 58% (`fixed`) e 56% (`recursive`), o que conf
 
 ---
 
+## Interação 9: reexecução da avaliação oficial no código final e isolamento do efeito
+
+- **Data:** 2026-11-30 · **Integrante:** Gustavo Correa Lima · **Ferramenta:** Claude Code (Anthropic), modelo Claude Sonnet 5.5
+- **Objetivo:** fazer os números oficiais corresponderem ao código que será entregue. As mudanças de Rafael Dourado Coimbra na verificação de citações (24/11, commits `25b9cb6` a `f243d9b`) vieram depois da avaliação de 15/11 (código `3207b6b`), e o enunciado diz que o professor "reexecuta o comando e compara os números".
+- **Prompt (resumido):** "Quanto por cento do projeto está feito, e quanto falta?" e, depois da resposta (que apontou os números desatualizados como item 1): "faça o 1".
+
+### O que foi executado
+
+| Passo | Resultado |
+| --- | --- |
+| Congelar o código | `main` = `origin/main` = `65bdd18`, sem alterações locais; nenhum arquivo de `src/` foi tocado durante a avaliação |
+| Avaliação principal (`--reindex --generate`) | 19 min, saída 0, `llm_mode=ollama` |
+| Baseline (`--generate --strategies fixed --modes vector --gen-strategy fixed --gen-mode vector`) | 17 min, saída 0 |
+| Comparação com 15/11 | recuperação idêntica; geração diferente (ver abaixo) |
+| Isolamento do efeito | `evidencias/avaliacao/isolamento-modelo-verificacao/` |
+| Evidências e documentação | pastas de 30/11, log, README, checklist, ADR 002, casos de falha e `docs/avaliacao.md` |
+
+### Resultados oficiais (30/11/2026)
+
+| Métrica | Baseline | Padrão `recursive + hybrid` | Padrão em 15/11 |
+| --- | --- | --- | --- |
+| Recall@5 | 80% | 92% | 92% (idêntico) |
+| Respondidas (das 50) | 66% | 74% | 62% |
+| Fundamentadas entre as respondidas | 81,8% | 94,6% | 93,5% |
+| Recusas corretas | 100% | 100% | 92,9% |
+| Falsas recusas | 34% | 26% | 38% |
+| Candidatas a alucinação | 1 (q32) | 0 | 1 (u07) |
+
+### Achado: a geração não é reproduzível entre execuções
+
+- **Observação:** só 33 das 64 respostas brutas do modelo foram idênticas às de 15/11, com temperatura 0, semente 42, mesmo digest do modelo, mesmo prompt e mesmo conjunto de teste.
+- **Hipótese:** o Ollama atualizou sozinho de 0.40.16 para 0.40.18 no intervalo. Não foi confirmada.
+- **Consequência:** a melhora de 62% para 74% de respondidas **não pode ser atribuída só à verificação do Rafael**.
+- **Método:** reaplicar a verificação antiga (carregada do commit `3207b6b`) e a atual às respostas brutas das duas rodadas, sem chamar o modelo. Os trechos vêm da recuperação, que é determinística.
+- **Resultado:**
+
+  | Respostas do modelo | Verificação antiga | Verificação atual |
+  | --- | --- | --- |
+  | Rodada de 15/11 | 31/50; recusas 13/14 | 37/50; 14/14 |
+  | Rodada de 30/11 | 36/50; recusas 13/14 | 37/50; 14/14 |
+
+- **Conclusão:** o código contribui (+6 e +1, e barra o u07 nas duas rodadas), o modelo/Ollama também contribui (+5 com a verificação antiga), e a verificação atual é **estável**: 37/50 nas duas rodadas.
+
+### Decisões
+
+- **Aceito:**
+  - os números de 30/11 como resultado oficial; os de 15/11 ficam como histórico, em pastas separadas;
+  - registrar a variação do modelo como limitação, em vez de atribuir a melhora ao código.
+- **Descartado:**
+  - **afirmar que o padrão supera o baseline com significância.** Com 50 perguntas, os intervalos de confiança de 95% se sobrepõem (Recall@5: 81–97% contra 67–89%);
+  - **apresentar os 100% de recusas como estimativa limpa.** O u07 motivou a regra de termos críticos, como o Rafael já havia registrado no caso 3; as outras 13 já eram recusadas;
+  - **corrigir o caso 6 agora** (resposta que começa recusando e segue com comentário citado, q32 do baseline). Mudar o código depois da avaliação oficial exigiria repetir os 36 minutos de execução. Ficou como correção proposta.
+- **Corrigido:** o script de isolamento falhou na primeira execução (o `@dataclass` do módulo antigo precisa de entrada em `sys.modules`); corrigido antes de gerar qualquer número.
+
+### Limitações registradas
+
+- A causa da variação das respostas do modelo é uma hipótese.
+- O isolamento reaplica regras a respostas existentes; não mede uma terceira execução.
+- A avaliação rodou no caminho Windows (`QDRANT_MODE=local`), não no Docker.
+- Esta interação não alterou nenhum arquivo de código: só evidências e documentação.
+
+### Verificação
+
+- `ruff check`, `ruff format --check` e 207 testes passando antes da avaliação, com 94% de cobertura.
+- O script de isolamento, copiado para `evidencias/`, reproduziu a mesma tabela a partir de caminhos relativos ao repositório.
+- **Revisão humana (outro integrante):** [ ] conferiu as pastas `20261130-*` e a tabela de isolamento · [ ] concordou com as ressalvas do README · [ ] aprovou o PR
+
+---
+
 <!-- Próximas interações: 3 a 10+. Registre também usos menores mas relevantes (ex.: depurar um erro, ajustar um prompt após a avaliação). -->

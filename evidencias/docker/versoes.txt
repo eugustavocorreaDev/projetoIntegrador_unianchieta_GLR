@@ -1,0 +1,8 @@
+docker version --format 'client {{.Client.Version}} / server {{.Server.Version}}'
+client 29.9.3 / server 29.9.3
+
+docker compose version
+Docker Compose version v5.7.0
+
+docker info --format 'CPUs: {{.NCPU}}  Memoria: {{.MemTotal}} bytes  SO do motor: {{.OperatingSystem}}'
+CPUs: 16  Memoria: 16435568640 bytes  SO do motor: Docker Desktop

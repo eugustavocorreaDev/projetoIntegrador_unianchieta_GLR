@@ -1,0 +1,34 @@
+{
+  "modelo 15/11 × verificação antiga": {
+    "respondidas": "31/50",
+    "fundamentadas(fonte)": "31/50",
+    "fonte_errada": 0,
+    "recusas_corretas": "13/14",
+    "aceitas_sem_resposta": [
+      "u07"
+    ]
+  },
+  "modelo 15/11 × verificação nova": {
+    "respondidas": "37/50",
+    "fundamentadas(fonte)": "37/50",
+    "fonte_errada": 0,
+    "recusas_corretas": "14/14",
+    "aceitas_sem_resposta": []
+  },
+  "modelo 30/11 × verificação antiga": {
+    "respondidas": "36/50",
+    "fundamentadas(fonte)": "36/50",
+    "fonte_errada": 0,
+    "recusas_corretas": "13/14",
+    "aceitas_sem_resposta": [
+      "u07"
+    ]
+  },
+  "modelo 30/11 × verificação nova": {
+    "respondidas": "37/50",
+    "fundamentadas(fonte)": "37/50",
+    "fonte_errada": 0,
+    "recusas_corretas": "14/14",
+    "aceitas_sem_resposta": []
+  }
+}

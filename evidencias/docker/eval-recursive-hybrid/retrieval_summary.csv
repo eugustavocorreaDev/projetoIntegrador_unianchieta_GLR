@@ -1,0 +1,2 @@
+strategy,mode,mode_effective,baseline,n,avg_chunk_chars,recall@5,hits@5,recall@5_ci95,mrr,mean_latency_ms
+recursive,hybrid,hybrid,False,50,399.2,0.92,46,"[0.81, 0.97]",0.783,61.2

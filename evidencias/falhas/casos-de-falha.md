@@ -65,8 +65,8 @@ Copie o bloco abaixo para cada caso.
 - **Correção tentada (15/11/2026):** uma regra no prompt dizendo que valor padrão só pode ser afirmado se o trecho o disser explicitamente. Medida antes e depois com a mesma pergunta: o modelo de 3B **manteve a alucinação**, e a regra foi retirada
 - **Correção proposta:** verificação semântica (um LLM maior como juiz, ou NLI entre a frase e o trecho) ou um modelo de geração maior. Ambas custam latência em CPU e ficam como trabalho futuro
 - **Correção aplicada (termos críticos):** a causa é a **média** da sustentação. Medido: a frase do u07 tem sustentação 0,67 e a do baseline ("usa por padrão 1 worker"), 0,50, acima do limite de 0,30, e os termos sem suporte eram justamente "padrão" e "1". `generation/grounding.py` passou a exigir que números, identificadores de código e qualificadores de escopo ("padrão", "sempre", "apenas"...) da afirmação existam no trecho citado (`missing_critical_terms`), sem LLM e sem latência extra. Um termo ausente recusa a resposta inteira. Testes: `test_invented_value_reusing_chunk_words_is_refused`, `test_one_invented_claim_refuses_the_whole_answer`
-- **Resultado depois da correção:** barra o u07 nas duas configurações (teste unitário com o trecho real). No conjunto de desenvolvimento, as respostas forjadas aceitas caem de 5/8 para 1/8, ao custo de 1 resposta certa com citação errada (d07); ver `evidencias/avaliacao/calibracao-verificacao-dev/README.md`. **Pendente:** repetir a avaliação oficial com o Ollama real. Como a regra foi desenhada a partir deste caso, o resultado no conjunto de teste não é uma estimativa limpa para ele
-- **Resultado oficial de 15/11 (antes da correção):** não corrigido; a taxa de recusas corretas oficial é 92,9% (13/14) por causa deste caso
+- **Resultado depois da correção:** barra o u07 nas duas configurações (teste unitário com o trecho real). No conjunto de desenvolvimento, as respostas forjadas aceitas caem de 5/8 para 1/8, ao custo de 1 resposta certa com citação errada (d07); ver `evidencias/avaliacao/calibracao-verificacao-dev/README.md`. **Avaliação oficial repetida em 30/11/2026** (código `65bdd18`, `evidencias/avaliacao/20261130-002403-principal-recursive-hybrid/`): o u07 foi recusado e `hallucination_candidates` ficou vazio. Na análise de isolamento, a verificação atual recusa o u07 também com as respostas brutas de 15/11 (14/14 recusas), e a antiga o aceita nas duas rodadas (13/14). Como a regra foi desenhada a partir deste caso, o resultado no conjunto de teste **não é uma estimativa independente** para ele: as outras 13 perguntas sem resposta já eram recusadas pela verificação antiga
+- **Resultado oficial de 15/11 (antes da correção):** não corrigido; a taxa de recusas corretas oficial era 92,9% (13/14) por causa deste caso. Em 30/11, com a correção, ficou em 100% (14/14)
 
 ---
 
@@ -85,6 +85,7 @@ Copie o bloco abaixo para cada caso.
 - **Nova análise (24/11/2026), dev ampliado para 30 + 12 e respostas reais:** a baixa cobertura tem três causas distintas, e nenhuma pede afrouxar o limite. (1) `[n]` sozinho na linha ficava fora da frase (bug do parser, d11); (2) citação com o número errado de trecho, com o fato num trecho do mesmo documento (d03, d05, d07); (3) frases de continuação sem `[n]`, sustentadas por um único trecho
 - **Correção aplicada:** o parser anexa o `[n]` isolado à frase anterior; `_resolve` troca o `[n]` errado só por um trecho do **mesmo documento** que sustente a frase sozinho (razão ≥ `MIN_ATTRIBUTION_RATIO` = 0,6, sem termo crítico faltando) e dá citação à frase sem ela sob o mesmo critério, nunca pelo pool de todo o contexto, que foi o que aceitou forjadas. A frase atribuída não conta na regra da maioria, para não diluir uma citada e reprovada. Testes: `test_standalone_citation_line_belongs_to_the_previous_statement`, `test_wrong_citation_number_in_the_same_document_is_repaired`, `test_citation_is_never_repaired_across_documents`, `test_uncited_statement_*`, `test_attributed_statement_does_not_dilute_a_rejected_cited_one`
 - **Resultado depois da correção (dev, mesmas 42 respostas reais):** fundamentadas 22/30 → 24/30; entre as respondidas 91,7% → 92,3%; recusas corretas 12/12 → 12/12. Com 30 perguntas a diferença não é significativa. As falsas recusas que sobram (d21, d30) são recusas do próprio modelo; d24 é uma recusa coerente (endereço que não está no trecho). Detalhes em `evidencias/avaliacao/calibracao-verificacao-dev/README.md`
+- **Resultado oficial de 30/11/2026 (conjunto de teste, código `65bdd18`):** falsas recusas **38% → 26%** (13 de 50). Parte da melhora vem do modelo, não do código: com a verificação antiga, as respostas brutas de 30/11 já dão 36/50 respondidas, contra 31/50 nas de 15/11 (`evidencias/avaliacao/isolamento-modelo-verificacao/`). Com a verificação atual, as duas rodadas dão **37/50**, o que mostra que a regra nova é estável diante da variação do modelo. As 13 falsas recusas que sobram: q04, q11, q14, q15, q19, q30, q32, q33, q38 e q40 (`ungrounded_answer`); q28, q46 e q50 (recusa do próprio modelo)
 
 ---
 
@@ -96,5 +97,20 @@ Copie o bloco abaixo para cada caso.
 - **Categoria:** recusa indevida (bug da verificação)
 - **Correção aplicada:** `generation/grounding.py` passou a contar as introduções que trazem citação, e as que não trazem continuam ignoradas. Testes de regressão: `test_cited_intro_before_code_counts_as_claim` e `test_bare_intro_without_citation_is_still_ignored`
 - **Resultado depois da correção:** q22 respondida citando `testes.md` na medição ao vivo (antes: `ungrounded_answer`)
+
+---
+
+## Caso 6: resposta que começa recusando e termina com comentário citado (baseline)
+
+- **Data e versão:** 2026-11-30, avaliação oficial do baseline (`evidencias/avaliacao/20261130-004252-baseline-fixed-vector/`, código `65bdd18`)
+- **Configuração:** `fixed`, `vector`, `top_k=5`, `LLM_MODEL=qwen2.5:3b`
+- **Pergunta:** q32, "Se a rota devolver um objeto de resposta pronto, o FastAPI ainda filtra e converte os dados?" (resposta em `respostas-personalizadas.md`)
+- **Esperado:** resposta citando `respostas-personalizadas.md` ("ele não aplica o `response_model` e não faz nenhuma conversão de dados"), ou, na falta do trecho, recusa
+- **Observado:** a busca vetorial com chunks de tamanho fixo não trouxe o trecho certo. O modelo respondeu "Não encontrei essa informação na documentação indexada. [4] Fonte: primeiros-passos.md ... Este trecho fala sobre métodos HTTP e metadados das rotas, mas não aborda diretamente se o FastAPI filtra...". Na prática é uma recusa, mas a verificação a aceitou como **resposta parcial** (uma recusa seguida de afirmações citadas é permitida), e a interface mostraria uma "resposta" citando `primeiros-passos.md`. É a única entrada de `hallucination_candidates` do baseline
+- **Evidência:** `generation_per_question.csv` do baseline (linha `q32`)
+- **Categoria:** geração (resposta de aparência fundamentada sem conteúdo útil), agravada pela recuperação do baseline
+- **Causa provável:** a regra de resposta parcial foi desenhada para "responde uma parte e diz que o resto não consta", e não distingue uma recusa seguida de comentário
+- **Correção proposta (não aplicada):** tratar como recusa qualquer resposta que **comece** com a frase de recusa, mesmo com texto depois. Não foi aplicada para não alterar o código depois da avaliação oficial; precisa ser medida no conjunto de desenvolvimento e depois reavaliada
+- **Resultado depois da correção:** pendente. A configuração padrão (`recursive + hybrid`) não teve nenhum caso desse tipo na avaliação oficial
 
 ---
