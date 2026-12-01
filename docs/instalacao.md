@@ -137,13 +137,13 @@ git clone https://github.com/eugustavocorreaDev/projetoIntegrador_unianchieta_GL
 cd projetoIntegrador_unianchieta_GLR
 ```
 
-**No Windows**, um comando cuida de tudo (abre o Docker Desktop se estiver fechado, remapeia a porta do Ollama se o do Windows estiver aberto, sobe os serviços e valida o fluxo principal):
+**No Windows**, um comando cuida de tudo: verifica o ambiente (Docker, portas, memória, disco e se os modelos já foram baixados), abre o Docker Desktop se estiver fechado, remapeia a porta do Ollama se o do Windows estiver aberto, sobe os serviços, valida o fluxo principal e abre a interface:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1
+.\iniciar.cmd
 ```
 
-Opções: `-Parar` (docker compose down, sem apagar os modelos), `-ComPrint` (baixa também o modelo de visão) e `-SemNavegador`. Testado em 30/11/2026 partindo do pior caso (Docker Desktop fechado e Ollama do Windows ocupando a porta 11434): abriu o Docker, remapeou a porta, subiu e validou as duas perguntas e a interface.
+O `iniciar.cmd` é um atalho para `powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1` (use esta forma no PowerShell se o atalho for bloqueado). Opções, valem nas duas formas: `-Parar` (docker compose down, sem apagar os modelos), `-ComPrint` (baixa também o modelo de visão) e `-SemNavegador`. Testado em 30/11/2026 partindo do pior caso (Docker Desktop fechado e Ollama do Windows ocupando a porta 11434): abriu o Docker, remapeou a porta, subiu e validou as duas perguntas e a interface.
 
 **Em Linux/macOS**, ou com o comando direto, abra antes o Docker Desktop (espere "Engine running"); se o Ollama do host estiver aberto, defina `OLLAMA_PORT=11435`; depois:
 

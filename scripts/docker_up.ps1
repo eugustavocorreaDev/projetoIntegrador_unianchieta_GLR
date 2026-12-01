@@ -81,8 +81,17 @@ if (-not (Test-DockerEngine)) {
     Write-Step "O motor do Docker está parado (erro 'failed to connect to the docker API'). Abrindo o Docker Desktop..."
     Start-Process -FilePath $desktop
     Write-Host "  Aguardando o motor ligar (até 4 minutos; na primeira vez o Docker Desktop pode pedir para aceitar os termos)..." -ForegroundColor DarkGray
-    $deadline = (Get-Date).AddMinutes(4)
-    while (-not (Test-DockerEngine) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 3 }
+    $started = Get-Date
+    $deadline = $started.AddMinutes(4)
+    $lastNote = 0
+    while (-not (Test-DockerEngine) -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 3
+        $elapsed = [int]((Get-Date) - $started).TotalSeconds
+        if ($elapsed -ge $lastNote + 15) {
+            $lastNote = $elapsed
+            Write-Host "  ... Docker iniciando ($elapsed s). Não feche esta janela: o script continua sozinho quando ele ligar." -ForegroundColor DarkGray
+        }
+    }
     if (-not (Test-DockerEngine)) {
         Stop-WithError "O Docker Desktop não ficou pronto em 4 minutos. Olhe a janela dele (pode estar pedindo para aceitar os termos ou atualizar o WSL), espere aparecer 'Engine running' e rode este script de novo."
     }
@@ -96,10 +105,13 @@ if ($Parar) {
     exit $LASTEXITCODE
 }
 
-# --- 2. Portas ------------------------------------------------------------------------------
+# --- 2. Verificação do ambiente -------------------------------------------------------------
+Write-Step "Verificando o ambiente"
+Write-Host "  [OK] Docker e motor funcionando" -ForegroundColor Green
+
 $running = @(docker compose ps -q 2>$null | Where-Object { $_ })
 if ($running.Count -gt 0) {
-    Write-Step "Os serviços já estão de pé ($($running.Count) containers); só vou conferir."
+    Write-Host "  [OK] os serviços já estão de pé ($($running.Count) containers); só vou conferir" -ForegroundColor Green
 } else {
     foreach ($port in 8000, 8501, 6333) {
         $owner = Get-PortOwner $port
@@ -107,16 +119,34 @@ if ($running.Count -gt 0) {
             Stop-WithError "A porta $port já está em uso por '$owner'. Se for o caminho Windows (run_local.ps1), pare a interface com Ctrl+C e feche a janela 'RAG API'; os dois caminhos usam as mesmas portas."
         }
     }
+    Write-Host "  [OK] portas 8000, 8501 e 6333 livres" -ForegroundColor Green
 }
 
 if (-not $env:OLLAMA_PORT) {
     $owner = Get-PortOwner 11434
     if ($owner -and $owner -notmatch "docker|wsl|vpnkit") {
         $env:OLLAMA_PORT = "11435"
-        Write-Step "O Ollama do Windows ('$owner') usa a porta 11434; o Ollama do Docker vai usar a 11435 nesta execução."
+        Write-Host "  [AVISO] o Ollama do Windows ('$owner') usa a porta 11434: o Ollama do Docker vai usar a 11435 (já resolvido)" -ForegroundColor Yellow
+    } else {
+        Write-Host "  [OK] porta 11434 livre para o Ollama do Docker" -ForegroundColor Green
     }
 }
-if ($ComPrint) { $env:PULL_VISION_MODEL = "true"; Write-Step "Modelo de visão incluído (+3,2 GB na primeira vez)." }
+
+$ramGb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+$freeGb = [math]::Round((Get-PSDrive -Name $Root.Substring(0, 1)).Free / 1GB, 1)
+if ($ramGb -ge 8 -and $freeGb -ge 10) {
+    Write-Host "  [OK] memória $ramGb GB e disco livre $freeGb GB" -ForegroundColor Green
+} else {
+    Write-Host "  [AVISO] memória $ramGb GB (mínimo 8) e disco livre $freeGb GB (mínimo 10): pode ficar lento ou faltar espaço" -ForegroundColor Yellow
+}
+
+$cached = @(docker volume ls -q --filter "name=rag-docs_ollama_data" 2>$null | Where-Object { $_ })
+if ($cached.Count -gt 0) {
+    Write-Host "  [OK] modelos de IA já baixados: a subida deve levar cerca de 20 segundos" -ForegroundColor Green
+} else {
+    Write-Host "  [AVISO] primeira vez neste computador: vai baixar ~2,3 GB de modelos e levar de 5 a 15 minutos" -ForegroundColor Yellow
+}
+if ($ComPrint) { $env:PULL_VISION_MODEL = "true"; Write-Host "  [AVISO] modelo de visão incluído (+3,2 GB na primeira vez)" -ForegroundColor Yellow }
 
 # --- 3. Subir ---------------------------------------------------------------------------------
 Write-Step "Subindo os serviços (docker compose up --build -d). Na primeira vez baixa imagens e modelos: 5 a 15 minutos."
@@ -130,13 +160,21 @@ if ($LASTEXITCODE -ne 0) {
 # --- 4. Esperar a API -------------------------------------------------------------------------
 Write-Step "Esperando a API ficar pronta (até $EsperaMinutos minutos)"
 $health = $null
+$lastNote = 0
 $deadline = (Get-Date).AddMinutes($EsperaMinutos)
 while (-not $health -and (Get-Date) -lt $deadline) {
     try {
         $h = Invoke-RestMethod "http://localhost:8000/health" -TimeoutSec 5
         if ($h.status -eq "ok") { $health = $h }
     } catch { $health = $null }
-    if (-not $health) { Start-Sleep -Seconds 5 }
+    if (-not $health) {
+        Start-Sleep -Seconds 5
+        $elapsed = [int]((Get-Date) - $t0).TotalSeconds
+        if ($elapsed -ge $lastNote + 30) {
+            $lastNote = $elapsed
+            Write-Host "  ... ainda preparando ($elapsed s). Na primeira vez baixa e indexa os modelos; é normal demorar." -ForegroundColor DarkGray
+        }
+    }
 }
 if (-not $health) {
     Write-Host "Veja o que está acontecendo: docker compose ps -a   e   docker compose logs --tail 50 api ingest ollama-pull" -ForegroundColor Yellow

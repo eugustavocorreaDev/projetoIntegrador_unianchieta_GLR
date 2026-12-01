@@ -100,6 +100,16 @@ def test_docker_script_handles_the_two_known_failures():
     assert "scripts\\docker_up.ps1" in readme and "failed to connect to the docker API" in readme
 
 
+def test_iniciar_cmd_is_a_shortcut_to_the_docker_script():
+    wrapper = (ROOT / "iniciar.cmd").read_bytes()
+    text = wrapper.decode("ascii")
+    assert "-ExecutionPolicy Bypass" in text and "scripts\\docker_up.ps1" in text
+    assert "%*" in text  # repassa -Parar, -ComPrint e -SemNavegador
+    assert b"\r\n" in wrapper  # lote do Windows com CRLF (regra do .gitattributes)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert ".\\iniciar.cmd" in readme
+
+
 def test_installer_is_wired_to_docs_and_checker():
     installer = (ROOT / "scripts" / "instalar.ps1").read_text(encoding="utf-8-sig")
     assert "verificar_dependencias.py" in installer

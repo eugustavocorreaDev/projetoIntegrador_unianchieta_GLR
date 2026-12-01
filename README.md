@@ -67,7 +67,7 @@ Diagramas completos, camadas, contratos e decisões de arquitetura (ADRs) estão
 | Você quer... | Caminho | Comando |
 | --- | --- | --- |
 | Desenvolver e testar no Windows (dia a dia do grupo) | **Windows** | `scripts\instalar.ps1` uma vez, depois `scripts\run_local.ps1` |
-| Rodar como o professor vai rodar, gravar o vídeo da entrega ou usar Linux/macOS | **Docker** | `scripts\docker_up.ps1` (Windows) ou `docker compose up --build` |
+| Rodar como o professor vai rodar, gravar o vídeo da entrega ou usar Linux/macOS | **Docker** | `.\iniciar.cmd` (Windows) ou `docker compose up --build` |
 
 Os dois usam o mesmo código, a mesma documentação indexada e os mesmos modelos de IA, servidos pelo Ollama. Muda só o lugar onde as peças rodam: direto no Windows ou dentro de containers. Nenhum dos dois usa chave de API ou serviço pago.
 
@@ -155,16 +155,18 @@ A interface tem três abas:
 
 ### Caminho Docker: um comando, qualquer sistema
 
-**No Windows (recomendado):** um único comando abre o Docker Desktop se ele estiver fechado, resolve o conflito de porta com o Ollama do Windows, sobe tudo e **valida no final**:
+**No Windows (recomendado):** um único comando **verifica o ambiente, sobe tudo, valida e abre a interface**. Se o Docker Desktop estiver fechado, ele o abre; se o Ollama do Windows ocupar a porta 11434, ele resolve sozinho:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1
+.\iniciar.cmd
 ```
+
+O `iniciar.cmd` é um atalho para `powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1`, que também funciona.
 
 Ao terminar, ele mostra `Tudo funcionando pelo Docker` e abre a interface em <http://localhost:8501> (API em <http://localhost:8000/docs>). A validação faz uma pergunta coberta pela documentação, uma fora dela e confere a interface.
 
 - **Primeira vez:** de 5 a 15 minutos (medido: 5 min 43 s com internet rápida), porque baixa os modelos (~2,3 GB). **Nas seguintes:** cerca de 20 s.
-- **Para parar:** `powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1 -Parar`. Os modelos ficam guardados.
+- **Para parar:** `.\iniciar.cmd -Parar`. Os modelos ficam guardados.
 - **Ainda não tem o Docker Desktop?** Rode `scripts\instalar.ps1 -ComDocker` e reinicie o Windows.
 - **Perguntas com print** (opcional, +3,2 GB): acrescente `-ComPrint`.
 
@@ -223,6 +225,7 @@ README.md             este arquivo
 PROMPTS.md            registro de uso de IA na programação
 LICENSE               MIT
 docker-compose.yml    ollama, ollama-pull, qdrant, ingest, api, frontend
+iniciar.cmd           atalho: sobe pelo Docker, valida e abre a interface (scripts/docker_up.ps1)
 docker/               Dockerfiles da API e da interface
 .github/workflows/    CI: lint, testes e build das imagens
 src/
