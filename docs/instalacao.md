@@ -163,6 +163,25 @@ A primeira execução leva de 5 a 15 minutos; as seguintes, menos de 1 minuto. M
 
 Para parar: `Ctrl+C` ou `docker compose down` (os modelos e o índice ficam nos volumes). Para apagar também os modelos e o índice: `docker compose down -v`; a subida seguinte volta a baixar os modelos.
 
+### O que o `iniciar.cmd` resolve e o que não resolve
+
+Nenhum script consegue garantir 100% em qualquer computador: alguns passos só a própria pessoa pode fazer (aceitar os termos do Docker, reiniciar o Windows, ligar a virtualização na BIOS). O atalho resolve o que dá e, no resto, mostra a causa e o que fazer.
+
+| Situação | O que acontece |
+| --- | --- |
+| Docker Desktop fechado | **Resolve:** abre e espera o motor ligar, com mensagens de progresso |
+| Docker Desktop não instalado | **Pergunta:** instalar pelo `winget` (~2 GB), seguir sem Docker pelo caminho Windows (`instalar.ps1`) ou sair. A instalação exige reiniciar o Windows e aceitar os termos, e isso só a pessoa faz |
+| Ollama do Windows ocupando a porta 11434 | **Resolve:** usa a 11435 para o Ollama do Docker |
+| Portas 8000, 8501 ou 6333 ocupadas | **Avisa** quem está usando e o que fechar (normalmente o caminho Windows, `run_local.ps1`) |
+| Virtualização desligada na BIOS, WSL 2 ausente, sem permissão de administrador, política da empresa bloqueando o Docker | **Avisa** as causas mais comuns quando o Docker não liga; a correção é da pessoa |
+| Sem internet na primeira vez (~5 GB) | Não resolve. Depois de baixado, funciona offline |
+| Menos de 8 GB de RAM ou 10 GB de disco | **Avisa**; pode ficar lento ou faltar espaço |
+| Linux ou macOS | O atalho é só para Windows. Use `docker compose up --build`, que a CI constrói e que o Docker executa igual |
+
+**O que foi testado de verdade:** Windows 11, partindo de Docker Desktop fechado, Ollama do Windows aberto e tudo parado; com os serviços já de pé; e com `-Parar`. O menu de "Docker não instalado" foi exercitado num computador simulado, **sem** executar a instalação.
+
+**O que não foi testado:** a instalação do Docker pelo `winget`, o caminho Windows (`instalar.ps1`) numa máquina limpa, o Windows 10, e a execução em Linux e macOS.
+
 ### Reindexar depois de mudar a documentação
 
 ```bash

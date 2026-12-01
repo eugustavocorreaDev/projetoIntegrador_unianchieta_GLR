@@ -96,6 +96,10 @@ def test_docker_script_handles_the_two_known_failures():
     source = (ROOT / "scripts" / "docker_up.ps1").read_text(encoding="utf-8-sig")
     assert "Docker Desktop.exe" in source  # abre o Docker Desktop quando o motor está parado
     assert 'OLLAMA_PORT = "11435"' in source  # Ollama do Windows ocupando a 11434
+    # Sem Docker instalado, oferece instalar ou seguir sem Docker; nunca instala sem perguntar
+    assert "winget install -e --id Docker.DockerDesktop" in source
+    assert source.index("Read-Host") < source.index("winget install")
+    assert "instalar.ps1" in source
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "scripts\\docker_up.ps1" in readme and "failed to connect to the docker API" in readme
 

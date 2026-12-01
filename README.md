@@ -169,6 +169,8 @@ Ao terminar, ele mostra `Tudo funcionando pelo Docker` e abre a interface em <ht
 - **Para parar:** `.\iniciar.cmd -Parar`. Os modelos ficam guardados.
 - **Ainda não tem o Docker Desktop?** Rode `scripts\instalar.ps1 -ComDocker` e reinicie o Windows.
 - **Perguntas com print** (opcional, +3,2 GB): acrescente `-ComPrint`.
+- **Docker Desktop não instalado?** O atalho pergunta se você quer instalá-lo pelo `winget` ou seguir sem Docker, pelo caminho Windows.
+- **O que ele resolve e o que não resolve** (BIOS, WSL, termos do Docker, Linux/macOS): [docs/instalacao.md](docs/instalacao.md#o-que-o-iniciarcmd-resolve-e-o-que-não-resolve).
 
 **Em Linux/macOS, ou se preferir o comando direto:**
 

@@ -66,8 +66,52 @@ function Get-PortOwner([int]$Port) {
 }
 
 # --- 1. Docker instalado e motor ligado --------------------------------------------------
+function Find-DockerBin {
+    foreach ($dir in @(
+            (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin"),
+            (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin"))) {
+        if (Test-Path (Join-Path $dir "docker.exe")) { return $dir }
+    }
+    return $null
+}
+
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    Stop-WithError "O comando 'docker' não existe. Instale o Docker Desktop: powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1 -ComDocker (depois reinicie o Windows)."
+    # Recém-instalado, o docker só entra no PATH de janelas novas: procura nos lugares padrão
+    $bin = Find-DockerBin
+    if ($bin) { $env:Path = "$env:Path;$bin" }
+}
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    Write-Host ""
+    Write-Host "O Docker Desktop não está instalado neste computador." -ForegroundColor Yellow
+    Write-Host "  [1] Instalar o Docker Desktop agora, pelo winget (gratuito, ~2 GB; depois é preciso reiniciar o Windows)"
+    Write-Host "  [2] Rodar sem Docker, pelo caminho Windows (instala o Python e o Ollama, se faltarem)"
+    Write-Host "  [3] Sair"
+    $choice = Read-Host "Escolha 1, 2 ou 3 [1]"
+    if ([string]::IsNullOrWhiteSpace($choice)) { $choice = "1" }
+    switch ($choice.Trim()) {
+        "1" {
+            if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+                Stop-WithError "O winget não está disponível. Baixe o Docker Desktop em https://www.docker.com/products/docker-desktop/ , instale, reinicie o Windows e rode este script de novo."
+            }
+            Write-Step "Instalando o Docker Desktop pelo winget (instalador oficial da Docker; pode pedir permissão de administrador)"
+            winget install -e --id Docker.DockerDesktop --accept-source-agreements --accept-package-agreements
+            if ($LASTEXITCODE -ne 0) {
+                Stop-WithError "A instalação não terminou. Instale à mão em https://www.docker.com/products/docker-desktop/ e rode este script de novo."
+            }
+            Write-Host ""
+            Write-Step "Docker Desktop instalado. Faltam 3 passos: 1) reiniciar o Windows, 2) abrir o Docker Desktop e aceitar os termos, 3) rodar .\iniciar.cmd de novo."
+            exit 0
+        }
+        "2" {
+            Write-Step "Seguindo pelo caminho Windows, sem Docker (scripts\instalar.ps1)"
+            & (Join-Path $PSScriptRoot "instalar.ps1") -Iniciar
+            exit $LASTEXITCODE
+        }
+        default {
+            Write-Host "Saindo. Quando o Docker estiver instalado, rode .\iniciar.cmd de novo."
+            exit 1
+        }
+    }
 }
 
 if (-not (Test-DockerEngine)) {
@@ -93,7 +137,7 @@ if (-not (Test-DockerEngine)) {
         }
     }
     if (-not (Test-DockerEngine)) {
-        Stop-WithError "O Docker Desktop não ficou pronto em 4 minutos. Olhe a janela dele (pode estar pedindo para aceitar os termos ou atualizar o WSL), espere aparecer 'Engine running' e rode este script de novo."
+        Stop-WithError "O Docker Desktop não ficou pronto em 4 minutos. Olhe a janela dele: pode estar pedindo para aceitar os termos, ou avisando que falta o WSL 2 (rode 'wsl --update') ou que a virtualização está desligada na BIOS. Quando aparecer 'Engine running', rode este script de novo."
     }
 }
 Write-Step "Docker pronto: motor $((docker info --format '{{.ServerVersion}}' 2>$null))"
