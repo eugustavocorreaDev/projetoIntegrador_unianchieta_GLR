@@ -1,13 +1,12 @@
 """Interface de demonstração e validação. Rode com: streamlit run src/ui/app.py
 
 A interface só conversa com a API por HTTP (API_URL); não importa nada do backend.
-Abas: Perguntar (Enter envia; aceita print), Documentos (a base que o assistente conhece)
+Abas: Perguntar (digite e tecle Enter), Documentos (a base que o assistente conhece)
 e Validação (o conjunto de teste rodado ao vivo contra a API).
 """
 
 from __future__ import annotations
 
-import base64
 import csv
 import html
 import io
@@ -25,7 +24,6 @@ from styles import CSS  # noqa: E402
 
 API_URL = os.getenv("API_URL", "http://localhost:8000").rstrip("/")
 TIMEOUT = httpx.Timeout(float(os.getenv("UI_TIMEOUT_S", "300")), connect=5.0)
-MAX_IMAGE_MB = 5
 
 STRATEGIES = {"recursive": "Recursiva por seções", "fixed": "Tamanho fixo (baseline)"}
 MODES = {  # o primeiro é o padrão da barra lateral (ADR 002 em docs/arquitetura.md)
@@ -373,33 +371,21 @@ def _use_example(text: str) -> None:
     st.session_state["pending_question"] = text
 
 
-def _ask_about_image() -> None:
-    st.session_state["pending_question"] = ""
-    st.session_state["image_only"] = True
-
-
 def _new_chat() -> None:
     st.session_state["messages"] = []
-    st.session_state["upload_round"] = st.session_state.get("upload_round", 0) + 1
 
 
 def render_message(message: dict, latest: bool) -> None:
     """Uma troca da conversa: a pergunta do usuário e a resposta do assistente."""
     with st.chat_message("user", avatar="🧑"):
-        attachment = (
-            f' <span class="chip">📎 {html.escape(message["image_name"])}</span>'
-            if message.get("image_name")
-            else ""
+        st.markdown(
+            f'<div class="rag-user">{html.escape(message["question"])}</div>',
+            unsafe_allow_html=True,
         )
-        asked = html.escape(message["question"] or "(pergunta só sobre a imagem)")
-        st.markdown(f'<div class="rag-user">{asked}{attachment}</div>', unsafe_allow_html=True)
     with st.chat_message("assistant", avatar="📘"):
         if message["error"]:
             st.error(message["error"])
         elif message["data"]:
-            if message["data"].get("image_text"):
-                with st.expander("Texto lido do print (entrou na pergunta)"):
-                    st.code(message["data"]["image_text"], language=None)
             render_result(
                 message["data"], message["mode"], message["only"], mock=MOCK_MODE, show_all=latest
             )
@@ -423,42 +409,17 @@ with tab_ask:
     for i, message in enumerate(messages):
         render_message(message, latest=i == len(messages) - 1)
 
-    upload_key = f"image_{st.session_state.get('upload_round', 0)}"
-    with st.expander("📎 Anexar um print (opcional)"):
-        image = st.file_uploader(
-            f"PNG, JPG ou WEBP, até {MAX_IMAGE_MB} MB",
-            type=["png", "jpg", "jpeg", "webp"],
-            key=upload_key,
-            help="O modelo de visão lê o texto e o código do print; a resposta continua vindo "
-            "só da documentação, com citações.",
-        )
-        if MOCK_MODE:
-            st.caption(
-                "A leitura de prints precisa do Ollama e fica desativada no Modo de Visualização."
-            )
-        if image is not None:
-            st.image(image.getvalue(), caption=image.name, width=280)
-            st.button("Perguntar só sobre a imagem", on_click=_ask_about_image)
-
     typed = st.chat_input("Escreva sua pergunta e tecle Enter", max_chars=1000)
     pending = st.session_state.pop("pending_question", None)
-    image_only = st.session_state.pop("image_only", False)
     question = typed if typed is not None else pending
 
     if question is not None:
         question = question.strip()
-        image_bytes = image.getvalue() if image is not None else None
-        if image_bytes and len(image_bytes) > MAX_IMAGE_MB * 1024 * 1024:
-            st.warning(f"O print passa de {MAX_IMAGE_MB} MB. Recorte a imagem e envie de novo.")
-        elif len(question) < 3 and not (image_only and image_bytes):
+        if len(question) < 3:
             st.warning("Escreva uma pergunta com pelo menos 3 caracteres.")
         else:
             payload = {"question": question, "strategy": strategy, "mode": mode, "top_k": top_k}
-            if image_bytes:
-                payload["image_base64"] = base64.b64encode(image_bytes).decode("ascii")
             label = "Buscando na documentação…" if only_search else "Buscando e gerando a resposta…"
-            if image_bytes:
-                label = "Lendo o print e " + label[0].lower() + label[1:]
             with st.spinner(label):
                 data, error = call_api("/search" if only_search else "/ask", payload)
             messages.append(
@@ -468,16 +429,14 @@ with tab_ask:
                     "mode": mode,
                     "only": only_search,
                     "question": question,
-                    "image_name": image.name if image is not None else None,
                 }
             )
             del messages[:-MAX_MESSAGES]
             if data and not only_search:
                 mark = "🛡️" if data["refused"] else "✅"
-                shown = question[:90] or f"[imagem] {image.name}"
-                st.session_state.setdefault("history", []).append(f"{mark} {html.escape(shown)}")
-            if data and image is not None:
-                st.session_state["upload_round"] = st.session_state.get("upload_round", 0) + 1
+                st.session_state.setdefault("history", []).append(
+                    f"{mark} {html.escape(question[:90])}"
+                )
             st.rerun()
 
 

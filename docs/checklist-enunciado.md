@@ -24,7 +24,7 @@ As decisões de escopo foram validadas com o professor: a base própria de 20 do
 | P5 | Alta | Logs de uma execução completa | ✅ | `evidencias/logs/execucao-completa.jsonl` (128 perguntas) |
 | P6 | Alta | Bug da verificação que descartava respostas "explicação + código" | ✅ | Caso de falha 5, testes de regressão em `test_grounding.py` |
 | P7 | Média | Interface em estilo chat, com responsividade | ✅ | Aba Perguntar; `tests/test_ui.py` (17 testes) |
-| P8 | Média | Leitura de prints também no caminho Docker | ✅ | Executado em 30/11: sem erro 503, `image_text` com `python-multipart`; a resposta final é a recusa do caso 2 (`evidencias/docker/ask-print.json`) |
+| P8 | Média | Leitura de imagens pela API no caminho Docker (recurso da API; a interface web não anexa imagens) | ✅ | Executado em 30/11: sem erro 503, `image_text` com `python-multipart`; a resposta final é a recusa do caso 2 (`evidencias/docker/ask-print.json`) |
 | P9 | Média | Calibração da verificação no conjunto de desenvolvimento | ✅ | `evidencias/avaliacao/calibracao-verificacao-dev/` |
 | P9b | Crítica | `docker compose up --build` do zero e fluxo principal no Docker | ✅ | `evidencias/docker/`: 5 min 43 s na 1ª subida, 20 s com cache; `/health`, `/ask` (resposta e recusa) e Recall@5 de 0,92 no container |
 | P10 | — | Vídeo, capturas, tag `v1.0`, PDF ABNT, commits de todos | 🟡 | Capturas feitas (8, em `evidencias/prints/`). Roteiro do vídeo pronto (`evidencias/video/ROTEIRO.md`), **gravação pendente**. PDF ABNT em **rascunho** (`docs/pesquisa-abnt/`), **pendente de conferência humana**. Tag `v1.0` e commits de todos pendentes; ver seção 5 |

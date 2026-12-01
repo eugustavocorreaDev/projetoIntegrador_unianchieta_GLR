@@ -18,6 +18,8 @@ A documentação interativa (OpenAPI/Swagger) é gerada pelo FastAPI em <http://
 
 ### Perguntas com print
 
+> Recurso **só da API**: a interface web não anexa imagens.
+
 Envie a imagem em base64 (PNG, JPG ou WEBP, até `MAX_IMAGE_MB`, padrão 5 MB) no campo `image_base64`. A pergunta pode ficar vazia quando houver imagem.
 
 1. O modelo de visão (`VISION_MODEL`, padrão `qwen2.5vl:3b`) transcreve o texto e o código do print.
@@ -71,7 +73,7 @@ Invoke-RestMethod -Uri http://localhost:8000/ask -Method Post -ContentType "appl
 
 Em <http://localhost:8501>, com três abas:
 
-- **Perguntar:** o Enter envia, e é possível anexar um print;
+- **Perguntar:** as perguntas prontas ou o campo de texto (o Enter envia);
 - **Documentos:** a base indexada, arquivo por arquivo;
 - **Validação:** o conjunto de teste rodado ao vivo.
 

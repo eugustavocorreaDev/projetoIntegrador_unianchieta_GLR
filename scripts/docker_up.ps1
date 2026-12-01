@@ -21,9 +21,6 @@
 .PARAMETER Parar
     Para os serviços (docker compose down, sem -v). O Docker Desktop continua aberto.
 
-.PARAMETER ComPrint
-    Baixa também o modelo de visão (qwen2.5vl:3b, ~3,2 GB), para perguntas com print.
-
 .PARAMETER SemNavegador
     Não abre a interface no navegador no final.
 
@@ -39,7 +36,6 @@
 [CmdletBinding()]
 param(
     [switch]$Parar,
-    [switch]$ComPrint,
     [switch]$SemNavegador,
     [int]$EsperaMinutos = 30
 )
@@ -190,7 +186,6 @@ if ($cached.Count -gt 0) {
 } else {
     Write-Host "  [AVISO] primeira vez neste computador: vai baixar ~2,3 GB de modelos e levar de 5 a 15 minutos" -ForegroundColor Yellow
 }
-if ($ComPrint) { $env:PULL_VISION_MODEL = "true"; Write-Host "  [AVISO] modelo de visão incluído (+3,2 GB na primeira vez)" -ForegroundColor Yellow }
 
 # --- 3. Subir ---------------------------------------------------------------------------------
 Write-Step "Subindo os serviços (docker compose up --build -d). Na primeira vez baixa imagens e modelos: 5 a 15 minutos."

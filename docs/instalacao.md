@@ -143,7 +143,7 @@ cd projetoIntegrador_unianchieta_GLR
 .\iniciar.cmd
 ```
 
-O `iniciar.cmd` é um atalho para `powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1` (use esta forma no PowerShell se o atalho for bloqueado). Opções, valem nas duas formas: `-Parar` (docker compose down, sem apagar os modelos), `-ComPrint` (baixa também o modelo de visão) e `-SemNavegador`. Testado em 30/11/2026 partindo do pior caso (Docker Desktop fechado e Ollama do Windows ocupando a porta 11434): abriu o Docker, remapeou a porta, subiu e validou as duas perguntas e a interface.
+O `iniciar.cmd` é um atalho para `powershell -ExecutionPolicy Bypass -File scripts\docker_up.ps1` (use esta forma no PowerShell se o atalho for bloqueado). Opções, valem nas duas formas: `-Parar` (docker compose down, sem apagar os modelos) e `-SemNavegador`. Testado em 30/11/2026 partindo do pior caso (Docker Desktop fechado e Ollama do Windows ocupando a porta 11434): abriu o Docker, remapeou a porta, subiu e validou as duas perguntas e a interface.
 
 **Em Linux/macOS**, ou com o comando direto, abra antes o Docker Desktop (espere "Engine running"); se o Ollama do host estiver aberto, defina `OLLAMA_PORT=11435`; depois:
 
@@ -191,7 +191,7 @@ docker compose run --rm ingest
 ### Opções
 
 - **GPU NVIDIA:** descomente o bloco `deploy` do serviço `ollama` no `docker-compose.yml`. É preciso ter o NVIDIA Container Toolkit.
-- **Perguntas com print:** crie um `.env` com `PULL_VISION_MODEL=true` antes do `docker compose up`. O `ollama-pull` baixa então também o `qwen2.5vl:3b` (~3,2 GB). Sem isso, as perguntas com imagem respondem 503 com a instrução de instalar o modelo. O compose usa o `ollama/ollama:0.12.6`, porque a 0.5.4 não roda esse modelo. Com a pilha já no ar, dá para baixar só o modelo de visão: `$env:PULL_VISION_MODEL="true"; docker compose run --rm ollama-pull` (1 min 51 s medido em 30/11/2026). A primeira pergunta com print leva cerca de 80 s em CPU (a leitura da imagem toma uns 57 s); testado com um print do erro do `python-multipart`, sem erro 503.
+- **Leitura de imagens pela API** (recurso opcional; a interface web não o usa): crie um `.env` com `PULL_VISION_MODEL=true` antes do `docker compose up`. O `ollama-pull` baixa então também o `qwen2.5vl:3b` (~3,2 GB). Sem isso, as perguntas com imagem respondem 503 com a instrução de instalar o modelo. O compose usa o `ollama/ollama:0.12.6`, porque a 0.5.4 não roda esse modelo. Com a pilha já no ar, dá para baixar só o modelo de visão: `$env:PULL_VISION_MODEL="true"; docker compose run --rm ollama-pull` (1 min 51 s medido em 30/11/2026). A primeira pergunta com print leva cerca de 80 s em CPU (a leitura da imagem toma uns 57 s); testado com um print do erro do `python-multipart`, sem erro 503.
 - **Porta 11434 ocupada** (Ollama também instalado e aberto no Windows, pelo caminho Windows): defina `OLLAMA_PORT` só na sessão do PowerShell, **antes** do `docker compose up`, sem editar o `.env` e sem fechar o Ollama do Windows:
 
   ```powershell
@@ -229,7 +229,7 @@ Todas têm valor padrão: nada precisa ser configurado para rodar. Para mudar al
 | `CHUNK_STRATEGY` | `recursive` | Estratégia padrão: `fixed` ou `recursive` |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `800` / `120` | Tamanho máximo do chunk e sobreposição (caracteres) |
 | `RETRIEVAL_MODE` | `hybrid` | `vector`, `bm25`, `hybrid` ou `hybrid_rerank` (ver ADR 002) |
-| `VISION_MODEL` / `MAX_IMAGE_MB` | `qwen2.5vl:3b` / `5` | Modelo que lê os prints enviados com a pergunta (opcional) e tamanho máximo da imagem |
+| `VISION_MODEL` / `MAX_IMAGE_MB` | `qwen2.5vl:3b` / `5` | Modelo que lê imagens enviadas à API (opcional; a interface web não usa) e tamanho máximo da imagem |
 | `EVAL_DATASET` | `eval/datasets/perguntas_teste.json` | Conjunto de teste usado pela aba Validação |
 | `TOP_K` / `CANDIDATES_K` / `RRF_K` | `5` / `20` / `60` | Trechos enviados ao LLM, candidatos por busca, constante do RRF |
 | `RERANKER_MODEL` | `ms-marco-MultiBERT-L-12` | Modelo FlashRank |

@@ -385,19 +385,6 @@ if ($State.Ollama) {
         Add-Result "Modelo de geração" "FALTA" "$Modelo não baixado" "ollama pull $Modelo"
     }
 
-    # Modelo de visão (opcional): lê o texto de prints enviados junto com a pergunta
-    $visionModel = Get-EnvValue "VISION_MODEL"
-    if (-not $visionModel) { $visionModel = "qwen2.5vl:3b" }
-    if ($ollamaExe -and -not (Test-ModelInstalled $models $visionModel) -and
-        (Confirm-Step "Baixar o modelo de visão '$visionModel' (~3,2 GB, opcional: permite perguntar enviando um print)?")) {
-        & $ollamaExe pull $visionModel
-        $models = Get-OllamaModels
-    }
-    if (Test-ModelInstalled $models $visionModel) {
-        Add-Result "Modelo de visão" "OK" "$visionModel (perguntas com print)"
-    } else {
-        Add-Result "Modelo de visão" "OPCIONAL" "$visionModel não baixado: perguntas com print ficam indisponíveis" "ollama pull $visionModel"
-    }
 } else {
     Add-Result "Modelo de embeddings" "FALTA" "depende do Ollama aberto" "ollama pull $EmbedModel"
     Add-Result "Modelo de geração" "FALTA" "depende do Ollama aberto" "ollama pull $Modelo"

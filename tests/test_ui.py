@@ -259,11 +259,13 @@ def test_model_output_is_html_escaped(fake_api):
     assert "&lt;script&gt;" in _html(at)
 
 
-def test_image_text_is_shown_when_api_read_a_print(fake_api):
-    fake_api["answer"] = {**_answer(False), "image_text": "ImportError: cannot import name"}
-    at = _ask("O que é este erro?")
-    assert any("Texto lido do print" in e.label for e in at.expander)
-    assert any("ImportError" in c.value for c in at.code)
+def test_interface_has_no_file_upload(fake_api):
+    # A interface é para perguntas de texto e prontas: não há anexo de arquivo nem de print
+    at = _ask("Como faço X?")
+    assert not at.get("file_uploader")
+    page = _html(at)
+    assert "Anexar" not in page and "print" not in page.lower().replace("fingerprint", "")
+    assert "image_base64" not in fake_api["posts"][-1][1]
 
 
 def test_demo_banner_only_in_mock_mode(fake_api):
@@ -275,7 +277,6 @@ def test_demo_banner_only_in_mock_mode(fake_api):
     at = _app()
     assert "Modo de Visualização (Mock)" in _html(at)
     assert "scripts\\instalar.ps1" in _html(at)
-    assert any("desativada no Modo de Visualização" in c.value for c in at.caption)
 
 
 def test_documents_tab_lists_files_and_opens_one(fake_api):

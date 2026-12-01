@@ -14,7 +14,6 @@ O roteiro segue o fluxo **real**, validado em 30/11/2026 no Docker (`evidencias/
 | Pergunta respondida ("Como compartilho fixtures...") | 27,6 s na 1ª vez (modelo carregando) e 17 a 19 s depois | **Cortar a espera** (acelerar 4x ou corte seco com "(espera cortada)" na tela) |
 | Pergunta recusada ("O que é HTML?") | 13 a 14 s | Cortar a espera |
 | Pergunta com reranking | 11 s de resposta; a busca com reranking leva 2,3 s, contra 55 ms da híbrida | Cortar a espera |
-| Pergunta com print (opcional) | 82 s (a leitura da imagem leva 57 s) | Não incluir no vídeo |
 | Aba Validação, parte 1 (50 perguntas, sem LLM) | alguns segundos | Mostrar |
 
 Em CPU, **cada resposta com o LLM leva de 15 s a 45 s**. Corte essas esperas na edição, mas **avise no vídeo** que o tempo foi cortado, para não parecer que a resposta é instantânea.

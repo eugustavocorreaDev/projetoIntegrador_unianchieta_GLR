@@ -30,12 +30,6 @@ A aba funciona como um chat:
 - **Nova conversa:** limpa a tela.
 - **Independência:** cada pergunta é respondida de forma independente, só com a documentação. O assistente **não** usa as mensagens anteriores. Por isso, "e no Docker?" sem contexto tende a ser recusada; escreva a pergunta completa.
 
-**Perguntar com um print:**
-1. Abra **"📎 Anexar um print (opcional)"**, logo acima do campo de pergunta, e arraste a imagem ou clique para escolher (PNG, JPG ou WEBP, até 5 MB).
-2. Escreva a pergunta e tecle Enter. Para perguntar só sobre a imagem, use **"Perguntar só sobre a imagem"**.
-
-O modelo de visão lê o texto e o código do print. O que ele leu aparece em **"Texto lido do print"**. A resposta continua vindo só da documentação, com citações. A leitura de prints precisa do Ollama com o modelo `qwen2.5vl:3b` e fica desativada no Modo de Visualização.
-
 ![Pergunta digitada no campo de chat, pronta para enviar com Enter](../evidencias/prints/02-pergunta.png)
 
 *Captura: `evidencias/prints/02-pergunta.png`*

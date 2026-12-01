@@ -114,9 +114,8 @@ O script confere cada item abaixo e, para o que faltar, **mostra de onde vai ins
 | 5 | Ollama | Instalado e aberto em `localhost:11434` | instala e abre |
 | 6 | Modelo de embeddings `nomic-embed-text` (~270 MB) | Baixado e respondendo a um teste | baixa e testa |
 | 7 | Modelo de geração `qwen2.5:3b` (~2 GB) | Baixado e respondendo a um teste | baixa, testa e deixa carregado na memória |
-| 8 | Modelo de visão `qwen2.5vl:3b` (~3,2 GB, opcional) | Baixado | oferece baixar: permite perguntar enviando um print |
-| 9 | Docker Desktop, Engine e Compose | Instalado e em execução | só oferece: é opcional neste caminho |
-| 10 | RAM, disco e portas 8000/8501 | Recursos mínimos e portas livres | avisa |
+| 8 | Docker Desktop, Engine e Compose | Instalado e em execução | só oferece: é opcional neste caminho |
+| 9 | RAM, disco e portas 8000/8501 | Recursos mínimos e portas livres | avisa |
 
 No final, o script:
 
@@ -147,7 +146,7 @@ A interface tem três abas:
 
 | Aba | Para quê |
 | --- | --- |
-| 💬 **Perguntar** | Digite e tecle **Enter**. Dá para anexar um print, que o modelo de visão lê; a resposta continua vindo só da documentação, com citações |
+| 💬 **Perguntar** | Use as perguntas prontas ou digite e tecle **Enter**. A resposta vem só da documentação, com citações |
 | 📚 **Documentos** | Os 20 arquivos de `data/raw_docs/`, que são tudo o que o assistente sabe, com o texto, os chunks de cada estratégia e as perguntas de teste de cada arquivo |
 | ✅ **Validação** | Roda o conjunto de teste ao vivo: Recall@k da recuperação, respostas fundamentadas e recusas corretas, com download em CSV |
 
@@ -168,7 +167,6 @@ Ao terminar, ele mostra `Tudo funcionando pelo Docker` e abre a interface em <ht
 - **Primeira vez:** de 5 a 15 minutos (medido: 5 min 43 s com internet rápida), porque baixa os modelos (~2,3 GB). **Nas seguintes:** cerca de 20 s.
 - **Para parar:** `.\iniciar.cmd -Parar`. Os modelos ficam guardados.
 - **Ainda não tem o Docker Desktop?** Rode `scripts\instalar.ps1 -ComDocker` e reinicie o Windows.
-- **Perguntas com print** (opcional, +3,2 GB): acrescente `-ComPrint`.
 - **Docker Desktop não instalado?** O atalho pergunta se você quer instalá-lo pelo `winget` ou seguir sem Docker, pelo caminho Windows.
 - **O que ele resolve e o que não resolve** (BIOS, WSL, termos do Docker, Linux/macOS): [docs/instalacao.md](docs/instalacao.md#o-que-o-iniciarcmd-resolve-e-o-que-não-resolve).
 
