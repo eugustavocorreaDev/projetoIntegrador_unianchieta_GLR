@@ -4,6 +4,16 @@ Assistente que responde dúvidas sobre uma documentação técnica **sempre cita
 
 Tudo roda **localmente e a custo zero**, só com software livre e gratuito (Ollama, Qdrant, FlashRank, FastAPI, Streamlit) e sem nenhuma chave de API.
 
+## Entrega (tag `v1.0`)
+
+| O que | Onde |
+| --- | --- |
+| **Vídeo de demonstração** (do `docker compose up` ao fluxo principal) | [Google Drive](https://drive.google.com/file/d/1jpN0_ZqJDwqIDXuvuLtoK3t1anaOKHx8/view?usp=sharing) (o mesmo link está em [`evidencias/video/LINK.md`](evidencias/video/LINK.md)) |
+| Trabalho de pesquisa em padrão ABNT | [`docs/pesquisa-abnt.pdf`](docs/pesquisa-abnt.pdf) |
+| Índice de todas as evidências | [`evidencias/README.md`](evidencias/README.md) |
+| Integração contínua verde na tag | [`evidencias/ci/LINK.md`](evidencias/ci/LINK.md) |
+| Como rodar em uma linha (Windows com Docker) | `.\iniciar.cmd` |
+
 ## Problema
 
 Documentações técnicas grandes são difíceis de consultar, e assistentes baseados em LLM costumam inventar parâmetros, funções e comportamentos que não existem. Para uma documentação técnica, uma resposta errada e confiante é pior do que nenhuma resposta.
