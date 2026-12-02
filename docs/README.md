@@ -15,4 +15,4 @@ Documentação para quem não participou do projeto conseguir instalar, usar e r
 | 9 | Manual do usuário | [manual-usuario.md](manual-usuario.md) |
 | 10 | Checklist de conformidade com o enunciado | [checklist-enunciado.md](checklist-enunciado.md) |
 
-O trabalho de pesquisa em padrão ABNT, entregue até 02/12, tem o rascunho em [`pesquisa-abnt/`](pesquisa-abnt/README.md) (fonte HTML, PDF gerado e o que falta preencher), **pendente de conferência humana**. A versão final vai para `docs/pesquisa-abnt.pdf`.
+O trabalho de pesquisa em padrão ABNT, entregue até 02/12, está em [`pesquisa-abnt.pdf`](pesquisa-abnt.pdf). A fonte HTML, o modo de regerar o PDF e o registro da conferência das referências estão em [`pesquisa-abnt/`](pesquisa-abnt/README.md).

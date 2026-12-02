@@ -1,6 +1,6 @@
 # Roteiro do vídeo de demonstração (3 a 5 minutos)
 
-> **ATENÇÃO: o vídeo exige gravação humana. Este arquivo é só o roteiro; nenhum vídeo foi gravado.** A evidência 1 (`evidencias/README.md`) continua **pendente** até alguém gravar, conferir e salvar o arquivo em `evidencias/video/demo-v1.0.mp4` (ou o link em `evidencias/video/LINK.md`).
+> **Situação (01/12/2026):** o vídeo foi gravado por Gustavo Correa Lima e está no Google Drive, com o link em [`LINK.md`](LINK.md). Este arquivo é o roteiro que serviu de base. Ele foi escrito antes das últimas mudanças da interface (sorteio de perguntas e explicações da configuração); a gravação seguiu a interface final.
 
 O roteiro segue o fluxo **real**, validado em 30/11/2026 no Docker (`evidencias/docker/README.md`): subir com um comando, perguntar, ver a recusa, trocar o modo de busca, abrir as abas Documentos e Validação e mostrar a CI verde. Os tempos abaixo foram medidos nessa execução, em CPU, sem GPU.
 
@@ -41,7 +41,7 @@ Em CPU, **cada resposta com o LLM leva de 15 s a 45 s**. Corte essas esperas na 
 - [ ] **OBS Studio** (gratuito): cena com "Captura de tela" da tela inteira, saída 1920x1080, 30 fps, MP4 (H.264), áudio do microfone. Gravar 10 s de teste e ouvir.
 - [ ] Resolução da tela em 1920x1080, zoom do navegador em 100% a 125%, fonte do terminal em 16 pt ou maior.
 - [ ] Abas do navegador prontas: `http://localhost:8501` (abrir depois da subida) e a página de Actions do repositório (<https://github.com/eugustavocorreaDev/projetoIntegrador_unianchieta_GLR/actions>).
-- [ ] Os três integrantes devem aparecer ou falar (a defesa oral é individual). Sugestão de divisão, conforme os papéis do README: **Gustavo** abre, sobe o Docker e fecha com limitações; **Rafael** conduz a interface; **Larissa** apresenta Documentos, Validação e a CI.
+- [x] O vídeo entregue foi narrado só por Gustavo Correa Lima. A divisão sugerida entre os integrantes (Gustavo abre, sobe o Docker e fecha com limitações; Rafael conduz a interface; Larissa apresenta Documentos, Validação e a CI) não foi usada.
 - [ ] Ensaiar uma vez inteira, cronometrando. Alvo: **4 min 30 s** depois da edição; nunca menos de 3 min nem mais de 5 min.
 
 ## 3. Roteiro com marcação de tempo

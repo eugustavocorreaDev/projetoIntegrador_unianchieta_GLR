@@ -8,7 +8,7 @@ Roteiro de conferência para o professor: cada afirmação do trabalho de pesqui
 
 | # | Evidência | Onde fica | Como gerar | Obrigatória | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Execução gravada (3 a 5 min, tela inteira, do `docker compose up` ao fluxo principal) | `video/demo-v1.0.mp4` ou link em `video/LINK.md` | Gravar com OBS Studio, seguindo `video/ROTEIRO.md`: `docker compose up --build` (com as imagens e os modelos em cache; `down` **sem** `-v`), pergunta respondida, pergunta recusada, troca de estratégia, abas Documentos e Validação e CI verde | Sim | **Pendente: exige gravação humana.** O roteiro com os tempos medidos está pronto em `video/ROTEIRO.md` |
+| 1 | Execução gravada (3 a 5 min, tela inteira, do `docker compose up` ao fluxo principal) | `video/demo-v1.0.mp4` ou link em `video/LINK.md` | Gravar com OBS Studio, seguindo `video/ROTEIRO.md`: `docker compose up --build` (com as imagens e os modelos em cache; `down` **sem** `-v`), pergunta respondida, pergunta recusada, troca de estratégia, abas Documentos e Validação e CI verde | Sim | **Feito (01/12):** vídeo no Google Drive, com o link em `video/LINK.md` (4 min 58 s, segundo o autor). O roteiro com os tempos medidos está em `video/ROTEIRO.md` |
 | 2 | Integração contínua verde na tag `v1.0` | `ci/LINK.md` (URL da execução) e `ci/ci-v1.0.png` | GitHub → Actions → execução da tag `v1.0` | Sim | **Pronta:** execução nº 20 verde na tag `v1.0` (`ci/LINK.md`) e a captura `ci/ci-v1.0.png` |
 | 3 | Resultados da avaliação (tabelas, gráficos, CSV e JSON brutos) | `avaliacao/<AAAAMMDD-HHMMSS>/` | `docker compose run --rm api python -m eval.run_eval --reindex --generate` e, para o baseline, `... --generate --gen-strategy fixed --gen-mode vector`; copiar as duas pastas de `eval/results/` | Sim | **Feito (30/11, código `65bdd18`):** `avaliacao/20261130-002403-principal-recursive-hybrid/` e `avaliacao/20261130-004252-baseline-fixed-vector/`, gerados no caminho Windows com o Ollama real (`QDRANT_MODE=local`). Também: `avaliacao/isolamento-modelo-verificacao/` e `avaliacao/calibracao-verificacao-dev/`. A avaliação de 15/11 (`20261115-*`, código `3207b6b`) fica como histórico |
 | 4 | Logs de uma execução completa, com data e hora | `logs/execucao-completa.jsonl` | Trecho de `logs/app.log` cobrindo ingestão (`index.completed`) e perguntas (`ask.completed`), coerente com o vídeo | Sim | **Feito (30/11):** `logs/execucao-completa.jsonl`, 138 eventos das duas avaliações oficiais (128 perguntas); `logs/execucao-15-11.jsonl` é o da execução anterior. Falta um trecho da sessão do vídeo |
@@ -24,7 +24,7 @@ Preencha uma linha para cada número ou afirmação de funcionamento citado no t
 
 | Afirmação no trabalho (seção) | Evidência | Como reproduzir |
 | --- | --- | --- |
-| O sistema sobe com um comando, sem serviço pago (3. Metodologia) | `docker/` (executado em 30/11) e, depois de gravado, o vídeo (evidência 1) | `docker compose up --build` |
+| O sistema sobe com um comando, sem serviço pago (3. Metodologia) | `docker/` (executado em 30/11) e o vídeo (evidência 1) | `docker compose up --build` |
 | A recuperação é reproduzida no container (4.6) | `docker/eval-recursive-hybrid/` | `docker compose run --rm api python -m eval.run_eval --strategies recursive --modes hybrid --k 5` |
 | Recall@5 de cada estratégia × modo (4. Resultados, Tabela 1) | 3 (`retrieval_summary.csv`) | `python -m eval.run_eval --reindex` |
 | Taxa de respostas fundamentadas e de recusas corretas (4. Resultados, Tabela 2) | 3 (`summary.json` → `generation`) | `python -m eval.run_eval --generate` |
@@ -37,7 +37,7 @@ Preencha uma linha para cada número ou afirmação de funcionamento citado no t
 ```text
 evidencias/
 ├── README.md            este índice
-├── video/               evidência 1 (ROTEIRO.md; o vídeo ainda não foi gravado)
+├── video/               evidência 1 (LINK.md com o vídeo no Google Drive e ROTEIRO.md)
 ├── ci/                  evidência 2
 ├── avaliacao/           evidência 3
 ├── logs/                evidência 4

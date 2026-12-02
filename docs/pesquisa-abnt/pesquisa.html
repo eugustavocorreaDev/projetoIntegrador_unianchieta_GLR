@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RAG de nível de produção para documentação técnica (rascunho do trabalho de pesquisa)</title>
+<title>RAG de nível de produção para documentação técnica (trabalho de pesquisa)</title>
 <style>
 /* NBR 14724: A4; margens esquerda e superior de 3 cm, direita e inferior de 2 cm; fonte 12; entrelinhas 1,5.
    O 1,5 do Word equivale a 1,5 x a altura natural da linha do Arial (cerca de 1,15), ou seja, line-height 1,725 em CSS. */
@@ -91,18 +91,17 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
   <div>
     <p class="inst">UNIANCHIETA</p>
     <p>&nbsp;</p>
-    <p>GUSTAVO CORREA LIMA<br>LARISSA PAULA DE ALMEIDA CAMPOS<br>RAFAEL DOURADO COIMBRA</p>
+    <p>GUSTAVO CORREA LIMA<br>LARISSA PAULA DE ALMEIDA CAMPOS<br>RAFAEL DOURADO COIMBRA<br>FERNANDO RICCI MONTEIRO</p>
   </div>
   <p class="titulo">RAG de nível de produção para documentação técnica: <span class="sub">avaliação de chunking, busca híbrida e recusa anti-alucinação</span></p>
   <div>
-    <p class="rascunho">RASCUNHO PENDENTE DE CONFERÊNCIA HUMANA. Antes de entregar: remova esta nota, preencha os campos em <span class="pendente">[PREENCHER]</span> e confira todas as referências na fonte original.</p>
     <p>&nbsp;</p>
     <p>Franco da Rocha<br>2026</p>
   </div>
 </div></section>
 
 <section class="pt rosto" id="rosto"><div class="rosto-in">
-  <p>GUSTAVO CORREA LIMA<br>LARISSA PAULA DE ALMEIDA CAMPOS<br>RAFAEL DOURADO COIMBRA</p>
+  <p>GUSTAVO CORREA LIMA<br>LARISSA PAULA DE ALMEIDA CAMPOS<br>RAFAEL DOURADO COIMBRA<br>FERNANDO RICCI MONTEIRO</p>
   <p class="titulo" style="font-weight:bold;text-transform:uppercase">RAG de nível de produção para documentação técnica: <span style="font-weight:normal;text-transform:none">avaliação de chunking, busca híbrida e recusa anti-alucinação</span></p>
   <div>
     <p class="natureza">Trabalho de pesquisa apresentado como requisito de avaliação da disciplina Projeto Integrador (código EAD_PROINT_100.DD-ADS-PI-10-74.2026.74), Tema 4, do curso Análise e Desenvolvimento de Sistemas da UniAnchieta.</p>
@@ -250,7 +249,7 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 <h1 class="p">3 METODOLOGIA</h1>
 
 <h2 class="s" id="s3-1">3.1 Natureza da pesquisa</h2>
-<p>Trata-se de uma pesquisa aplicada, de natureza experimental: constrói-se um sistema e comparam-se, com métricas, alternativas de projeto sobre um conjunto de perguntas fixo. As afirmações do trabalho apontam para evidências versionadas na pasta <code>evidencias/</code> do repositório, para que o leitor possa conferi-las. A formatação do texto segue as NBR 14724, 10520 e 6023 (ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS, [CONFERIR EDIÇÃO VIGENTE]).</p>
+<p>Trata-se de uma pesquisa aplicada, de natureza experimental: constrói-se um sistema e comparam-se, com métricas, alternativas de projeto sobre um conjunto de perguntas fixo. As afirmações do trabalho apontam para evidências versionadas na pasta <code>evidencias/</code> do repositório, para que o leitor possa conferi-las. A formatação do texto segue as NBR 14724, 10520 e 6023 (ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS, 2023, 2024, 2025).</p>
 
 <h2 class="s" id="s3-2">3.2 Arquitetura do sistema</h2>
 <p>A Figura 1 mostra a arquitetura. O usuário usa uma interface em Streamlit (STREAMLIT, [s.d.]), que fala só HTTP com uma API em FastAPI (FASTAPI, [s.d.]). A API orquestra a recuperação (busca vetorial e BM25, fusão por RRF e reranking opcional), a geração pelo Ollama e a verificação das citações, que decide entre devolver a resposta com as fontes ou recusar. Na ingestão, os documentos são divididos em chunks, transformados em embeddings e gravados no Qdrant (QDRANT, [s.d.]), com uma coleção por estratégia. Todos são software livre, e o Docker Compose declara seis serviços: <code>ollama</code>, <code>ollama-pull</code> (baixa os modelos e termina), <code>qdrant</code>, <code>ingest</code> (indexa a base e termina), <code>api</code> e <code>frontend</code>. O código é organizado em camadas, com os componentes que variam (<code>Embedder</code>, <code>LLM</code> e <code>Reranker</code>) definidos por protocolo, o que permite testar tudo com dublês, sem modelos reais.</p>
@@ -536,34 +535,34 @@ p.ref { text-indent: 0; text-align: left; line-height: 1.2; margin: 0 0 14pt; }
 
 <section class="cap" id="referencias">
 <h1 class="p nn">Referências</h1>
-<p class="ref">ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. <b>NBR 6023</b>: informação e documentação: referências: elaboração. Rio de Janeiro: ABNT, <span class="pendente">[CONFERIR EDIÇÃO VIGENTE]</span>.</p>
-<p class="ref">______. <b>NBR 10520</b>: informação e documentação: citações em documentos: apresentação. Rio de Janeiro: ABNT, <span class="pendente">[CONFERIR EDIÇÃO VIGENTE]</span>.</p>
-<p class="ref">______. <b>NBR 14724</b>: informação e documentação: trabalhos acadêmicos: apresentação. Rio de Janeiro: ABNT, <span class="pendente">[CONFERIR EDIÇÃO VIGENTE]</span>.</p>
+<p class="ref">ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. <b>NBR 6023</b>: informação e documentação: referências: elaboração. 3. ed. Rio de Janeiro: ABNT, 2025.</p>
+<p class="ref">______. <b>NBR 10520</b>: informação e documentação: citações em documentos: apresentação. 2. ed. Rio de Janeiro: ABNT, 2023.</p>
+<p class="ref">______. <b>NBR 14724</b>: informação e documentação: trabalhos acadêmicos: apresentação. 4. ed. Rio de Janeiro: ABNT, 2024.</p>
 <p class="ref">CORMACK, Gordon V.; CLARKE, Charles L. A.; BÜTTCHER, Stefan. Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. <i>In</i>: <b>Proceedings of the 32nd International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR '09)</b>. 2009. p. 758-759.</p>
-<p class="ref">FASTAPI. <b>[Documentação oficial do FastAPI]</b>. Disponível em: https://fastapi.tiangolo.com. Acesso em: 30 nov. 2026.</p>
+<p class="ref">FASTAPI. <b>FastAPI</b>. Disponível em: https://fastapi.tiangolo.com. Acesso em: 1 dez. 2026.</p>
 <p class="ref">LEWIS, Patrick <i>et al</i>. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. <i>In</i>: <b>Advances in Neural Information Processing Systems 33 (NeurIPS 2020)</b>. 2020. arXiv:2005.11401.</p>
 <p class="ref">NOGUEIRA, Rodrigo; CHO, Kyunghyun. <b>Passage Re-ranking with BERT</b>. 2019. arXiv:1901.04085.</p>
 <p class="ref">NUSSBAUM, Zach <i>et al</i>. <b>Nomic Embed: Training a Reproducible Long Context Text Embedder</b>. 2024. arXiv:2402.01613.</p>
-<p class="ref">OLLAMA. <b>[Documentação oficial do Ollama]</b>. Disponível em: https://ollama.com. Acesso em: 30 nov. 2026.</p>
-<p class="ref">QDRANT. <b>[Documentação oficial do Qdrant]</b>. Disponível em: https://qdrant.tech/documentation/. Acesso em: 30 nov. 2026.</p>
+<p class="ref">OLLAMA. <b>Ollama documentation</b>. Disponível em: https://docs.ollama.com. Acesso em: 1 dez. 2026.</p>
+<p class="ref">QDRANT. <b>Documentation</b>. Disponível em: https://qdrant.tech/documentation/. Acesso em: 1 dez. 2026.</p>
 <p class="ref">QWEN et al. <b>Qwen2.5 Technical Report</b>. 2024. arXiv:2412.15115.</p>
 <p class="ref">ROBERTSON, Stephen; ZARAGOZA, Hugo. The Probabilistic Relevance Framework: BM25 and Beyond. <b>Foundations and Trends in Information Retrieval</b>, 2009. DOI: 10.1561/1500000019.</p>
-<p class="ref">STREAMLIT. <b>[Documentação oficial do Streamlit]</b>. Disponível em: https://docs.streamlit.io. Acesso em: 30 nov. 2026.</p>
+<p class="ref">STREAMLIT. <b>Streamlit documentation</b>. Disponível em: https://docs.streamlit.io. Acesso em: 1 dez. 2026.</p>
 <p class="ref">WILSON, Edwin B. Probable inference, the law of succession, and statistical inference. <b>Journal of the American Statistical Association</b>, v. 22, n. 158, p. 209-212, 1927.</p>
 </section>
 
 <section class="cap" id="apA">
 <h1 class="p nn">Apêndice A – Declaração de uso de IA e contribuição dos autores</h1>
 <h2 class="s">A.1 IA no desenvolvimento</h2>
-<p>Conforme o README do projeto, o Claude Code, da Anthropic, foi usado na estrutura inicial, no MVP, nos testes, na documentação e nos dois subagentes de revisão (<code>.claude/agents/</code>), com os modelos Claude Opus 5.5 (interações 1 a 8) e Claude Sonnet 5.5 (interações 9 e 10), registrados interação por interação em <code>PROMPTS.md</code> (10 interações, cada uma com o prompt, o que foi aceito, corrigido ou descartado e o motivo). O grupo responde por todo o código, independentemente de quem ou do que o escreveu. O Claude Code foi usado no plano básico. Esse uso é só do desenvolvimento: o produto entregue não depende da ferramenta e roda a custo zero, só com modelos abertos locais (seção A.2).</p>
+<p>Conforme o README do projeto, o Claude Code, da Anthropic, foi usado na estrutura inicial, no MVP, nos testes, na documentação e nos dois subagentes de revisão (<code>.claude/agents/</code>), com os modelos Claude Opus 5.5 (interações 1 a 8) e Claude Sonnet 5.5 (interações 9 a 11), registrados interação por interação em <code>PROMPTS.md</code> (11 interações, cada uma com o prompt, o que foi aceito, corrigido ou descartado e o motivo). O grupo responde por todo o código, independentemente de quem ou do que o escreveu. O Claude Code foi usado no plano básico. Esse uso é só do desenvolvimento: o produto entregue não depende da ferramenta e roda a custo zero, só com modelos abertos locais (seção A.2).</p>
 <h2 class="s">A.2 IA em execução</h2>
 <p>O produto entregue usa só modelos abertos executados localmente pelo Ollama (<code>qwen2.5:3b</code> na geração e <code>nomic-embed-text</code> nos embeddings), além do reranker FlashRank. A API aceita, como recurso opcional, imagens lidas por um modelo de visão (<code>qwen2.5vl:3b</code>); a interface web não usa esse recurso. Não usa chave de API, serviço pago nem envio de dados a terceiros.</p>
 <h2 class="s">A.3 O que a IA errou</h2>
 <p>O registro em <code>PROMPTS.md</code> documenta os erros, entre eles: um <code>.dockerignore</code> que excluía os arquivos <code>*.md</code> e tiraria a base da imagem; uma limpeza de HTML que apagaria textos como <code>Bearer &lt;token&gt;</code>; um erro de sobreposição no chunking de tamanho fixo, pego por um teste; arquivos YAML inválidos; a escolha de uma fonte comercial na interface; uma verificação que aceitava recusa com citação e conhecimento externo com uma citação qualquer, apontada por um subagente; o reranker como padrão, que piorava a recuperação e só foi percebido na validação com dados reais; duas regras de prompt sem ganho medido, que foram retiradas; e um script de análise que falhou na primeira execução. Dois limites persistem: a alucinação do caso 3 passou por uma verificação desenhada pela própria IA, e o modelo de 3B ainda recusa perguntas que têm resposta.</p>
 <h2 class="s">A.4 IA na escrita deste trabalho</h2>
-<p>Este texto foi redigido como rascunho com apoio do Claude Code, a partir de documentos e evidências do repositório, sem fontes além das listadas nas Referências. Os números vêm dos arquivos de <code>evidencias/</code>. O grupo deve revisar o texto e conferir <b>todas</b> as referências e citações na fonte original antes da entrega.</p>
+<p>Este texto foi redigido com apoio do Claude Code, a partir de documentos e evidências do repositório, sem fontes além das listadas nas Referências. Os números vêm dos arquivos de <code>evidencias/</code>. As referências de artigos foram conferidas nas páginas originais (arXiv) e nos registros do CrossRef em 30 de novembro de 2026; os títulos dos sites de documentação e as edições das normas da ABNT foram conferidos em 1º de dezembro de 2026, as edições por fontes secundárias (guias de bibliotecas universitárias e o registro da norma), sem acesso ao texto pago das normas. A entrada de Robertson e Zaragoza não traz volume nem páginas porque as fontes divergem.</p>
 <h2 class="s">A.5 Contribuição dos autores</h2>
-<p>Conforme os papéis registrados no README do projeto: Gustavo Correa Lima, backend, arquitetura, pipeline RAG e infraestrutura; Larissa Paula de Almeida Campos, dados, conjunto de avaliação de 50 perguntas e testes automatizados; Rafael Dourado Coimbra, interface web, documentação técnica e pesquisa em padrão ABNT. As mudanças da verificação de citações de 24 de novembro (termos críticos, reparo e atribuição) são atribuídas a Rafael Dourado Coimbra em <code>PROMPTS.md</code>. No histórico do Git, até 1.º de dezembro de 2026, constam commits de Rafael Dourado Coimbra (verificação de citações, conjunto de desenvolvimento, teste de carga e documentação) e de Gustavo Correa Lima (demais módulos, avaliação, interface, scripts de instalação e documentação); não constam commits de Larissa Paula de Almeida Campos. Os pull requests #1 e #2 foram mesclados pelo autor, sem revisão de outro integrante.</p>
+<p>Conforme os papéis registrados no README do projeto: Gustavo Correa Lima, backend, arquitetura, pipeline RAG e infraestrutura; Larissa Paula de Almeida Campos, dados, conjunto de avaliação de 50 perguntas e testes automatizados; Rafael Dourado Coimbra, interface web, documentação técnica e pesquisa em padrão ABNT. O README registra também Fernando Ricci Monteiro (RA 2524943) como quarto integrante, incluído em 1.º de dezembro de 2026, sem papel informado. As mudanças da verificação de citações de 24 de novembro (termos críticos, reparo e atribuição) são atribuídas a Rafael Dourado Coimbra em <code>PROMPTS.md</code>. No histórico do Git, até 1.º de dezembro de 2026, constam commits de Rafael Dourado Coimbra (verificação de citações, conjunto de desenvolvimento, teste de carga e documentação) e de Gustavo Correa Lima (demais módulos, avaliação, interface, scripts de instalação e documentação); não constam commits de Larissa Paula de Almeida Campos nem de Fernando Ricci Monteiro. Os pull requests #1 e #2 foram mesclados pelo autor, sem revisão de outro integrante.</p>
 </section>
 
 <section class="cap" id="apB">

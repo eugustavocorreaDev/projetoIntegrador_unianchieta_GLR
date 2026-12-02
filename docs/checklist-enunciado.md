@@ -12,7 +12,7 @@ Situação em **30/11/2026**, depois da reexecução da avaliação oficial no c
 
 ## 1. Prioridades e plano executado
 
-As decisões de escopo foram validadas com o professor: a base própria de 20 documentos, o grupo de 3 integrantes e o uso do Claude Code. Os itens técnicos foram priorizados pelo peso na rubrica (critérios 2 e 3 valem 40 pontos) e pelo risco.
+As decisões de escopo foram validadas com o professor: a base própria de 20 documentos, o grupo de 3 integrantes (um quarto, Fernando Ricci Monteiro, foi registrado em 01/12/2026) e o uso do Claude Code. Os itens técnicos foram priorizados pelo peso na rubrica (critérios 2 e 3 valem 40 pontos) e pelo risco.
 
 | # | Prioridade | Item | Situação | Onde está a prova |
 | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ As decisões de escopo foram validadas com o professor: a base própria de 20 do
 | P8 | Média | Leitura de imagens pela API no caminho Docker (recurso da API; a interface web não anexa imagens) | ✅ | Executado em 30/11: sem erro 503, `image_text` com `python-multipart`; a resposta final é a recusa do caso 2 (`evidencias/docker/ask-print.json`) |
 | P9 | Média | Calibração da verificação no conjunto de desenvolvimento | ✅ | `evidencias/avaliacao/calibracao-verificacao-dev/` |
 | P9b | Crítica | `docker compose up --build` do zero e fluxo principal no Docker | ✅ | `evidencias/docker/`: 5 min 43 s na 1ª subida, 20 s com cache; `/health`, `/ask` (resposta e recusa) e Recall@5 de 0,92 no container |
-| P10 | — | Vídeo, capturas, tag `v1.0`, PDF ABNT, commits de todos | 🟡 | Capturas feitas (8, em `evidencias/prints/`). Roteiro do vídeo pronto (`evidencias/video/ROTEIRO.md`), **gravação pendente**. PDF ABNT em **rascunho** (`docs/pesquisa-abnt/`), **pendente de conferência humana**. Tag `v1.0` criada, com CI verde. Commits de todos pendentes; ver seção 5 |
+| P10 | — | Vídeo, capturas, tag `v1.0`, PDF ABNT, commits de todos | 🟡 | Capturas feitas (8, em `evidencias/prints/`). Roteiro do vídeo pronto (`evidencias/video/ROTEIRO.md`), vídeo **gravado em 01/12** e publicado no Google Drive (`evidencias/video/LINK.md`). PDF ABNT **fechado** em `docs/pesquisa-abnt.pdf` (01/12: edições das normas e títulos das documentações conferidos, nota de rascunho removida). Tag `v1.0` no commit final, com CI verde no commit de código (`70294bc`). Commits de todos pendentes; ver seção 5 |
 
 ## 2. Tema 4: exigências específicas
 
@@ -96,24 +96,24 @@ Intervalo de confiança de 95% (Wilson) do Recall@5: híbrida [0,81; 0,97]; base
 | # | Critério (peso) | Situação | O que existe | O que falta |
 | --- | --- | --- | --- | --- |
 | 1 | Problema, arquitetura e planejamento (10) | ✅ | README com problema e métricas; `docs/arquitetura.md` com diagramas, camadas e 3 ADRs (a ADR 002 foi revisada com dados) | — |
-| 2 | Funcionamento do MVP e desafio do tema (20) | 🟡 | Fluxo de ponta a ponta com o Ollama real, avaliação oficial, auditoria ao vivo da interface | Vídeo |
+| 2 | Funcionamento do MVP e desafio do tema (20) | ✅ | Fluxo de ponta a ponta com o Ollama real, avaliação oficial, auditoria ao vivo da interface e vídeo da execução (Google Drive) | — |
 | 3 | Avaliação experimental (20) | ✅ | Conjunto de teste congelado e separado do de calibração, baseline, 2 estratégias × 4 modos, análise de erros, reexecução no código final e isolamento do efeito do modelo | — |
 | 4 | Qualidade de engenharia (15) | ✅ | 240 testes, 95% de cobertura, CI verde nos 6 pushes (inclusive o build das imagens), teste de carga da API, erros tratados, sem segredos, custo zero, `docker compose up --build` executado do zero (`evidencias/docker/`), CI verde na tag `v1.0` (`evidencias/ci/`) | Nada pendente neste critério |
-| 5 | Uso crítico da IA (10) | ✅ | `PROMPTS.md` com 10 interações, erros da IA, correções medidas e descartes | As 10 foram conduzidas por um integrante e as caixas de revisão humana estão desmarcadas |
-| 6 | Documentação ABNT e técnica, e demonstração (15) | 🟡 | `docs/` completo e instalação assistida; rascunho do trabalho ABNT em `docs/pesquisa-abnt/` (31 páginas, 19 textuais) e roteiro do vídeo | Conferência humana do PDF (campos em aberto e todas as referências) e gravação do vídeo |
-| 7 | Contribuição individual e defesa oral (10) | ⏳ | Papéis no README | Commits e PRs de todos os integrantes: em 30/11, o histórico tem commits de dois dos três integrantes |
+| 5 | Uso crítico da IA (10) | ✅ | `PROMPTS.md` com 11 interações, erros da IA, correções medidas e descartes | As 11 foram conduzidas por um integrante e as caixas de revisão humana estão desmarcadas |
+| 6 | Documentação ABNT e técnica, e demonstração (15) | 🟡 | `docs/` completo e instalação assistida; trabalho ABNT em `docs/pesquisa-abnt.pdf` (31 páginas, 19 textuais, sem campos em aberto) e o vídeo no Google Drive | A leitura final do PDF pelos autores |
+| 7 | Contribuição individual e defesa oral (10) | ⏳ | Papéis no README | Commits e PRs de todos os integrantes: em 01/12, o histórico tem commits de dois dos quatro integrantes (Gustavo e Rafael); Larissa e Fernando não têm commits |
 
 ## 5. Evidências obrigatórias (`evidencias/`)
 
 | # | Evidência | Situação |
 | --- | --- | --- |
-| 1 | Vídeo de 3 a 5 min, do `docker compose up` ao fluxo principal | ⏳ **Pendente, exige gravação humana.** O roteiro está pronto em `evidencias/video/ROTEIRO.md`, com os tempos medidos no Docker |
-| 2 | CI verde na tag `v1.0` | ✅ Tag `v1.0` criada no commit `70294bc`; execução nº 20 verde (lint, 240 testes e build das imagens), com link e captura em `evidencias/ci/` |
+| 1 | Vídeo de 3 a 5 min, do `docker compose up` ao fluxo principal | ✅ Gravado em 01/12/2026 (4 min 58 s, segundo o autor) e publicado no Google Drive; link em `evidencias/video/LINK.md`. O roteiro está em `evidencias/video/ROTEIRO.md` |
+| 2 | CI verde na tag `v1.0` | ✅ Execução nº 20 verde no commit `70294bc` (lint, 240 testes e build das imagens), com link e captura em `evidencias/ci/`. A tag `v1.0` foi movida para o commit final, que só acrescenta documentação, e a CI roda de novo nela |
 | 3 | Resultados da avaliação | ✅ |
 | 4 | Logs de uma execução completa | ✅ |
 | 5 | Capturas de tela (5 ou mais, com uma falha tratada) | ✅ 8 capturas em `evidencias/prints/` (01 a 06, 08 e 09), com a falha tratada na 06. A 07 (modo demonstração) não foi gerada |
 | 6 | Casos de falha (3 ou mais) | ✅ (6 casos) |
-| 7 | Histórico do Git com commits de todos e PRs revisados | ⏳ Em 30/11, há commits de dois dos três integrantes |
+| 7 | Histórico do Git com commits de todos e PRs revisados | ⏳ Em 01/12, há commits de dois dos quatro integrantes |
 | — | Prova do `docker compose up --build` (extra, não exigida) | ✅ `evidencias/docker/` |
 
 ## 6. Como validar você mesmo

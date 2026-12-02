@@ -1,6 +1,6 @@
 # RAG de nível de produção para documentação técnica
 
-Assistente que responde dúvidas sobre uma documentação técnica **sempre citando a fonte**, **recusa quando a resposta não está na documentação** e mede com números qual estratégia de recuperação funciona melhor. Projeto do **Tema 4** da disciplina de IA na Programação (UniAnchieta), desenvolvido em grupo por 3 integrantes.
+Assistente que responde dúvidas sobre uma documentação técnica **sempre citando a fonte**, **recusa quando a resposta não está na documentação** e mede com números qual estratégia de recuperação funciona melhor. Projeto do **Tema 4** da disciplina de IA na Programação (UniAnchieta), desenvolvido em grupo por 4 integrantes.
 
 Tudo roda **localmente e a custo zero**, só com software livre e gratuito (Ollama, Qdrant, FlashRank, FastAPI, Streamlit) e sem nenhuma chave de API.
 
@@ -253,6 +253,7 @@ docs/                 documentação técnica e trabalho de pesquisa (pesquisa-a
 | **Integrante 1:** Gustavo Correa Lima (RA: 2530185) | Backend, Arquitetura, Pipeline RAG e Infraestrutura | Backend e Infraestrutura · IA e Avaliação (pipeline e prompts) |
 | **Integrante 2:** Larissa Paula de Almeida Campos (RA: 2506209) | Dados, Dataset de Avaliação (50 perguntas) e Testes Automatizados | Dados e Qualidade · IA e Avaliação (dataset e métricas) |
 | **Integrante 3:** Rafael Dourado Coimbra (RA: 2414807) | Interface Web, Documentação Técnica e Pesquisa ABNT | Produto e Interface |
+| **Integrante 4:** Fernando Ricci Monteiro (RA: 2524943) | Papel não informado (registrado em 01/12/2026) | — |
 
 ### Regras do trabalho em equipe
 
@@ -296,7 +297,7 @@ A base de `data/raw_docs/` é texto original do projeto (MIT). Fichas de dados e
 - [Documentação técnica](docs/README.md): arquitetura, instalação, API, dados e modelos, avaliação, testes, segurança e manual.
 - [Checklist de conformidade com o enunciado](docs/checklist-enunciado.md): o que está atendido, parcial e pendente, e como conferir cada item.
 - [Índice de evidências](evidencias/README.md)
-- Trabalho de pesquisa (ABNT): rascunho em [`docs/pesquisa-abnt/`](docs/pesquisa-abnt/README.md) (fonte HTML e PDF gerado), **pendente de conferência humana**; a versão final vai para `docs/pesquisa-abnt.pdf`.
+- Trabalho de pesquisa (ABNT): [`docs/pesquisa-abnt.pdf`](docs/pesquisa-abnt.pdf) (31 páginas); a fonte HTML e o modo de regerar estão em [`docs/pesquisa-abnt/`](docs/pesquisa-abnt/README.md).
 - [Prova do `docker compose up --build`](evidencias/docker/README.md): subida do zero em 5 min 43 s e fluxo principal validado no Docker.
 
 ## Licença

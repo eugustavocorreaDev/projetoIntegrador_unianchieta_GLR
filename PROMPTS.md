@@ -1,6 +1,6 @@
 # Registro de uso de IA na programação
 
-Regras do enunciado: pelo menos **10 interações relevantes**, cada uma com o prompt, um resumo da resposta e o que foi **aceito, corrigido ou descartado, com o motivo**. O grupo responde por todo o código, independentemente de quem ou do que o escreveu. Projeto em grupo, com 3 integrantes; cada interação registra quem a conduziu.
+Regras do enunciado: pelo menos **10 interações relevantes**, cada uma com o prompt, um resumo da resposta e o que foi **aceito, corrigido ou descartado, com o motivo**. O grupo responde por todo o código, independentemente de quem ou do que o escreveu. Projeto em grupo, com 4 integrantes (o quarto, Fernando Ricci Monteiro, foi incluído em 01/12/2026); cada interação registra quem a conduziu.
 
 ## Modelo de registro
 
@@ -464,6 +464,41 @@ O `hybrid_rerank` teve Recall@5 de 58% (`fixed`) e 56% (`recursive`), o que conf
   - a conferência olha o arquivo citado, e não o conteúdo da resposta (a mesma limitação da validação).
 - **Verificação:** lint limpo, 240 testes passando, cobertura de 95%. Conferido ao vivo na pilha Docker, com a IA real: a pergunta u07 foi sorteada e recusada (✅), e a q05 foi respondida citando `parametros.md` (✅).
 - **Revisão humana (outro integrante):** [ ] leu os textos de ajuda e achou claros para quem não conhece o projeto · [ ] testou o sorteio na interface · [ ] aprovou o PR
+
+---
+
+## Interação 11: fechamento do projeto (vídeo, quarto integrante, PDF final e tag v1.0)
+
+- **Data:** 2026-12-01 · **Integrante:** Gustavo Correa Lima · **Ferramenta:** Claude Code (Anthropic), modelo Claude Sonnet 5.5
+- **Objetivo:** deixar o repositório pronto para a entrega: registrar o vídeo, incluir o quarto integrante, fechar o PDF da ABNT e fixar a versão avaliada na tag `v1.0`.
+- **Prompt (resumido):** "Este é o link do vídeo no Google Drive para subir. Coloca também o aluno Fernando Ricci Monteiro, RA 2524943, e vamos finalizar todo o projeto. Edita este prompt para o PROMPTS.md como fechamento do projeto e fim."
+- **Resumo da resposta:**
+  - **Vídeo:** criou `evidencias/video/LINK.md` com o link do Google Drive (o acesso foi conferido sem login) e atualizou o índice de evidências, o roteiro e o checklist. A duração de 4 min 58 s é a informada pelo autor.
+  - **Quarto integrante:** Fernando Ricci Monteiro (RA 2524943) entrou no README, na capa e na folha de rosto do PDF, no Apêndice A.5 e neste arquivo. O papel dele não foi informado e o Git não tem commits dele; os textos dizem isso e não inventam contribuição.
+  - **PDF da ABNT fechado:** edições das normas conferidas (NBR 6023:2025, 10520:2023 e 14724:2024), títulos reais dos sites de documentação, nota de rascunho removida e cópia em `docs/pesquisa-abnt.pdf` (31 páginas, 19 textuais).
+  - **Tag `v1.0`:** o enunciado só considera o que está na tag, então ela foi movida para o commit final, que só acrescenta documentação ao commit `70294bc`. A CI roda de novo na tag.
+  - **Antes, na mesma fase:** a tag foi criada e a CI verde (execução nº 20) foi registrada com link e captura; o áudio de teste do vídeo foi transcrito localmente (faster-whisper, nada saiu do computador) e comparado com o enunciado.
+- **Aceito:**
+  - mover a tag `v1.0` para o commit final, porque o enunciado diz que commits posteriores à tag não são considerados; o código é idêntico ao de `70294bc`;
+  - hospedar o vídeo no Google Drive, com o link no repositório, porque o MP4 passa de 100 MB;
+  - manter a entrada de Robertson e Zaragoza sem volume e páginas, porque as fontes divergem.
+- **Corrigido durante a interação:**
+  - a edição da NBR 6023 que a própria IA tinha proposto (2018) estava desatualizada; a busca achou a de 2025, confirmada por mais de uma fonte;
+  - os títulos entre colchetes dos sites de documentação tinham sido atribuídos pela IA; foram trocados pelos títulos lidos nas páginas, e a URL do Ollama passou a ser `docs.ollama.com`;
+  - a IA tinha deixado a tag antes dos commits de documentação sem notar a regra do enunciado; o erro apareceu ao incluir o quarto integrante, e o autor autorizou mover a tag;
+  - a narração de teste do vídeo tinha 5 min 22 s, passava do limite, não dizia "docker compose up" nem citava a tag; o autor cortou para 4 min 58 s.
+- **Descartado:**
+  - **inventar papel ou contribuição para o quarto integrante:** o README e o PDF só dizem o que se sabe;
+  - **refazer a captura da CI para a nova posição da tag:** a captura é da execução nº 20, no commit `70294bc`, e o código é idêntico; `evidencias/ci/LINK.md` explica;
+  - **guardar o vídeo no repositório:** ele passa do limite de 100 MB do GitHub.
+- **Limitações:**
+  - a duração de 4 min 58 s vem do autor; a IA só conferiu o áudio de teste (5 min 22 s antes do corte) e não viu o vídeo final;
+  - as capturas de `evidencias/prints/` continuam anteriores à interface nova;
+  - não há commits de Larissa Paula de Almeida Campos nem de Fernando Ricci Monteiro, e os PRs #1 e #2 não tiveram revisão de outro integrante; por isso a evidência 7 e o critério 7 seguem em aberto;
+  - as edições das normas foram conferidas por fontes secundárias, sem o texto pago da ABNT;
+  - as caixas de revisão humana deste arquivo continuam desmarcadas.
+- **Verificação:** PDF regerado (31 páginas) e sem campos em aberto no texto extraído; link do Drive abre sem login e mostra o nome do arquivo; CI verde nº 20 no commit `70294bc`; esta interação só mudou documentação.
+- **Revisão humana (outro integrante):** [ ] abriu o link do vídeo numa janela anônima · [ ] leu o PDF final · [ ] confirmou o papel do quarto integrante
 
 ---
 

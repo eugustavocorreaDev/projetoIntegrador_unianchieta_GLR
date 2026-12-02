@@ -1,6 +1,6 @@
-# Trabalho de pesquisa em padrão ABNT (rascunho)
+# Trabalho de pesquisa em padrão ABNT
 
-> **Status: rascunho pendente de conferência humana.** O texto foi redigido com apoio do Claude Code a partir do repositório (`README.md`, `docs/` e `evidencias/`). **Os autores precisam ler tudo, preencher os campos em aberto e conferir TODAS as referências na fonte original antes de entregar.** Referência inexistente ou inventada é falta grave (enunciado, seção "Trabalho de pesquisa").
+> **Status: versão final, fechada em 01/12/2026.** O texto foi redigido com apoio do Claude Code a partir do repositório (`README.md`, `docs/` e `evidencias/`) e declara isso no Apêndice A.4. Não há mais campos em aberto nem nota de rascunho. O que foi e o que não foi conferido nas referências está em "Conferência das referências", abaixo. **Os autores devem ler o texto inteiro antes de assinar a entrega:** referência inexistente ou inventada é falta grave (enunciado, seção "Trabalho de pesquisa").
 
 | Arquivo | O que é |
 | --- | --- |
@@ -9,7 +9,7 @@
 | `gerar_pdf.py` | Gera o PDF e preenche os números de página do sumário e das listas |
 | `README.md` | Este arquivo |
 
-O enunciado pede o PDF em `docs/pesquisa-abnt.pdf`. Quando a versão final estiver conferida, **copie** `pesquisa-abnt.pdf` para esse caminho.
+O enunciado pede o PDF em `docs/pesquisa-abnt.pdf`, que é uma cópia idêntica de `pesquisa-abnt.pdf` desta pasta. Depois de regerar o PDF, **copie-o de novo** para esse caminho.
 
 ## Como regerar o PDF
 
@@ -45,19 +45,18 @@ Regras para editar o `pesquisa.html`:
 
 Conferido no PDF gerado: 31 páginas; do 1 INTRODUÇÃO ao 6 CONCLUSÃO são **19 páginas textuais** (páginas 9 a 27), dentro do limite de 12 a 20 do enunciado; o texto extraído do PDF contém o título e todas as seções.
 
-## O que falta (campos visíveis em amarelo no PDF)
+## Campos que estavam em aberto (fechados em 01/12/2026)
 
-**Preenchidos em 01/12/2026:** cidade (Franco da Rocha) e professor (Alessandro Silva Ferreira), informados pelo grupo; o curso (Análise e Desenvolvimento de Sistemas), confirmado pelo grupo; o plano do Claude Code ("plano básico", informado pelo grupo, sem mais detalhes); o Apêndice A.5 traz só o que o histórico do Git mostra (não há commits da Larissa; se ela contribuiu de outra forma, o texto deve ser ajustado). O que continua em amarelo:
+- **Informados pelo grupo:** cidade (Franco da Rocha), professor (Alessandro Silva Ferreira), curso (Análise e Desenvolvimento de Sistemas) e o plano do Claude Code ("plano básico", sem mais detalhes).
+- **Edições das normas** (referências e citação do capítulo 3.1): NBR 6023:2025 (3ª ed., 21/05/2025), NBR 10520:2023 (2ª ed., jul. 2023) e NBR 14724:2024 (4ª ed., 16/12/2024, corrigida em 01/04/2025). Conferidas por fontes secundárias (guias de bibliotecas universitárias, o aviso do Ibict sobre a NBR 6023:2025 e o registro das normas), sem acesso ao texto pago.
+- **Títulos dos sites de documentação:** os quatro títulos entre colchetes, atribuídos por quem redigiu, foram trocados pelo título real de cada página, lido em 01/12/2026 (a documentação do Ollama passou para `https://docs.ollama.com`, pois `https://ollama.com` é o site do produto).
+- **Nota de rascunho da capa:** removida.
+- **Apêndice A.5:** traz só o que o histórico do Git mostra (não há commits da Larissa; se ela contribuiu de outra forma, o texto deve ser ajustado).
+- **Nome da instituição:** capa e folha de rosto trazem "UNIANCHIETA". O grupo deve trocar só se a instituição exigir outro formato.
 
-| Campo | Onde | Quem decide |
-| --- | --- | --- |
-| `[CONFERIR EDIÇÃO VIGENTE]` (3 vezes) | Referências: NBR 6023, 10520 e 14724 (e a citação no capítulo 3.1) | grupo |
-| Nota "RASCUNHO PENDENTE DE CONFERÊNCIA HUMANA" | capa | remover antes de entregar |
-| Nome completo da instituição | capa e folha de rosto estão com "UNIANCHIETA" | grupo, se a instituição exigir outro formato |
+## Conferência das referências
 
-## Conferência obrigatória das referências
-
-O texto usa **só** estas fontes, sem nenhuma outra. Para cada uma, abra a fonte original e confira autores, título, veículo, ano, páginas, identificador e URL, e se a frase do texto que cita a fonte é fiel a ela:
+O texto usa **só** estas fontes, sem nenhuma outra. A tabela diz onde cada uma é citada e o que o texto afirma com ela; os pontos de atenção abaixo dizem o que já foi conferido e o que não foi. Quem quiser repetir a conferência deve abrir a fonte original e checar autores, título, veículo, ano, páginas, identificador e URL, e se a frase do texto é fiel a ela:
 
 | Referência | Onde é citada | O que o texto afirma com ela |
 | --- | --- | --- |
@@ -68,15 +67,15 @@ O texto usa **só** estas fontes, sem nenhuma outra. Para cada uma, abra a fonte
 | NOGUEIRA; CHO (2019), arXiv:1901.04085 | 2.5 | Uso do BERT como classificador de relevância do par consulta-passagem para reordenar candidatos |
 | QWEN TEAM (2024), arXiv:2412.15115 | 2.6 | O Qwen2.5 é uma família de modelos de linguagem descrita no relatório técnico |
 | WILSON (1927), v. 22, n. 158, p. 209-212 | 2.7 | Intervalo de confiança de proporção binomial, adequado a amostras pequenas |
-| FastAPI, Qdrant, Ollama e Streamlit (documentação oficial, acesso em 30 nov. 2026) | 2.3, 2.6 e 3.2 | Só a existência e a função das ferramentas. Os **títulos** entre colchetes (`[Documentação oficial do ...]`) foram atribuídos por quem redigiu: confira o título real de cada site |
-| ABNT NBR 6023, 10520 e 14724 | 3.1 | O texto segue essas normas. Confira também as NBR 6028 (resumo), 6027 (sumário) e 6024 (numeração), que o enunciado cita e que não estão na lista |
+| FastAPI, Qdrant, Ollama e Streamlit (documentação oficial, acesso em 1 dez. 2026) | 2.3, 2.6 e 3.2 | Só a existência e a função das ferramentas. Os títulos são os reais de cada página (conferidos em 01/12/2026) |
+| ABNT NBR 6023:2025, 10520:2023 e 14724:2024 | 3.1 | O texto segue essas normas. O enunciado cita também as NBR 6028 (resumo), 6027 (sumário) e 6024 (numeração), que não estão na lista: o texto não afirma segui-las pelo número |
 
 Pontos de atenção:
 
 - **Conferido em 30/11/2026, por leitura das fontes originais:** Lewis et al., Nogueira e Cho, Nussbaum et al. e Qwen (páginas do arXiv: título, autores e ano batem); Wilson (1927) e Cormack et al. (2009) (registro do CrossRef: título, autores, ano, volume, número e páginas batem). Ajustes feitos: o autor do relatório do Qwen é "Qwen" (42 autores), então a entrada virou `QWEN et al.`; e a página do Nomic Embed informa "Accepted to TMLR", que pode ser acrescentado se o grupo preferir citar o periódico.
 - **Robertson e Zaragoza (2009):** título, autores, periódico, ano e DOI foram confirmados, mas **volume, número e páginas divergem entre as fontes**: o CrossRef e a Emerald informam v. 4, n. 1-2, p. 1-174, enquanto a citação mais difundida é v. 3, n. 4, p. 333-389. Como não deu para decidir, a entrada ficou **sem** volume e páginas, com o DOI. Confira no DBLP ou no Google Acadêmico antes de acrescentá-los.
-- **Não conferidas:** a documentação de FastAPI, Qdrant, Ollama e Streamlit (os títulos entre colchetes foram atribuídos por quem redigiu) e as três normas da ABNT.
-- As referências em arXiv e em anais estão exatamente como foram fornecidas ao redigir o rascunho (sem local, editora, DOI nem URL). A NBR 6023 pode exigir esses dados; acrescente-os **só** depois de conferi-los na fonte.
+- **Conferidos em 01/12/2026:** os sites de documentação (as cinco URLs responderam e os títulos foram lidos nas páginas) e as edições das três normas (por fontes secundárias, sem o texto pago). Em aberto, de propósito: o texto das normas não foi lido na íntegra, então o grupo não deve afirmar regras específicas delas além das que a formatação do trabalho aplica.
+- As referências em arXiv e em anais estão como foram fornecidas ao redigir o texto (sem local, editora, DOI nem URL). A NBR 6023 pode exigir esses dados; acrescente-os **só** depois de conferi-los na fonte.
 - O enunciado pede no mínimo 8 referências, das quais ao menos 4 são artigos científicos, documentação oficial ou normas: há 14 (7 artigos, 4 documentações e 3 normas).
 - Nenhuma afirmação sobre a literatura vai além do que a lista acima sustenta. Se encontrar uma frase do capítulo 2 que a fonte não sustente, corrija ou apague.
 
